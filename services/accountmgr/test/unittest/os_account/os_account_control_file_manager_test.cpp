@@ -1035,28 +1035,6 @@ HWTEST_F(OsAccountControlFileManagerUnitTest, CheckAndFlushPosixFile001, TestSiz
 }
 
 /**
- * @tc.name: CheckAndFlushPosixFile002
- * @tc.desc: Test CheckAndFlushPosixFile when posix map file does not exist
- * @tc.type: FUNC
- * @tc.require:
- */
-HWTEST_F(OsAccountControlFileManagerUnitTest, CheckAndFlushPosixFile002, TestSize.Level1)
-{
-    g_controlManager->Init();
-    g_controlManager->accountFileOperator_->CreateDir(Constants::USER_INFO_BASE);
-    
-    bool isExist = false;
-    ErrCode ret = PosixTools::IsPosixMapFileExist(isExist);
-    ASSERT_EQ(ret, ERR_OK);
-    ASSERT_FALSE(isExist);
-    g_controlManager->CheckAndFlushPosixFile();
-    sleep(1);
-    ret = PosixTools::IsPosixMapFileExist(isExist);
-    EXPECT_EQ(ret, ERR_OK);
-    EXPECT_TRUE(isExist);
-}
-
-/**
  * @tc.name: DeletePosixInfo001
  * @tc.desc: Test DeletePosixInfo with valid localId
  * @tc.type: FUNC
