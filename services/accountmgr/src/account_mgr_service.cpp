@@ -1049,6 +1049,7 @@ bool AccountMgrService::Init()
 #endif // HICOLLIE_ENABLE
     CreateDeviceDir();
     IAccountContext::SetInstance(this);
+    // OnInitialize failure is degraded-continue (not OnStartFail); only Publish failure is fatal.
     if (!OhosAccountManager::GetInstance().OnInitialize()) {
         ACCOUNT_LOGE("Ohos account manager initialize failed");
         ReportServiceStartFail(ERR_ACCOUNT_MGR_OHOS_MGR_INIT_ERROR,
@@ -1071,15 +1072,15 @@ bool AccountMgrService::Init()
 #ifdef ENABLE_MULTIPLE_OS_ACCOUNT_SUBSPACE
     OhosAccountManager::GetInstance().InitOsAccountSubProfileManager(ACCOUNT_CFG_DIR_ROOT_PATH);
 #endif  // ENABLE_MULTIPLE_OS_ACCOUNT_SUBSPACE
-    state_ = ServiceRunningState::STATE_RUNNING;
     if (!registerToService_) {
         if (!Publish(&DelayedRefSingleton<AccountMgrService>::GetInstance())) {
             ACCOUNT_LOGE("AccountMgrService::Init Publish failed!");
-            ReportServiceStartFail(ERR_ACCOUNT_MGR_ADD_TO_SA_ERROR, "Publish service failed!");
+            HandleStartFail(ERR_ACCOUNT_MGR_ADD_TO_SA_ERROR);
             return false;
         }
         registerToService_ = true;
     }
+    state_ = ServiceRunningState::STATE_RUNNING;
     PerfStat::GetInstance().SetInstanceInitTime(GetTickCount());
 
     ACCOUNT_LOGI("init end success");
@@ -1151,6 +1152,19 @@ void AccountMgrService::SelfClean()
     state_ = ServiceRunningState::STATE_NOT_START;
     registerToService_ = false;
     ACCOUNT_LOGI("self-clean finished");
+}
+
+void AccountMgrService::HandleStartFail(int32_t errCode)
+{
+    IAccountContext::SetInstance(nullptr);
+    SelfClean();
+    ReportServiceStartFail(errCode, "Publish service failed!");
+    if (!OnStartFail(errCode)) {
+        ACCOUNT_LOGE("Notify samgr OnStartFail failed, said=%{public}d, errCode=%{public}d, "
+            "state already reset, samgr watchdog will retry",
+            SUBSYS_ACCOUNT_SYS_ABILITY_ID_BEGIN, errCode);
+        ReportServiceStartFail(errCode, "Notify samgr OnStartFail failed, state already reset");
+    }
 }
 
 void AccountMgrService::HandleNotificationEvents(const std::string &eventStr)

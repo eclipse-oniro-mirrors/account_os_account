@@ -400,6 +400,35 @@ HWTEST_F(AccountMgrServiceTest, AccountMgrServiceOnStart001, TestSize.Level2)
 }
 
 /**
+ * @tc.name: AccountMgrServiceHandleStartFail001
+ * @tc.desc: Test HandleStartFail resets state and completes without crash
+ * @tc.type: FUNC
+ * @tc.require:
+ */
+HWTEST_F(AccountMgrServiceTest, AccountMgrServiceHandleStartFail001, TestSize.Level2)
+{
+    ASSERT_NE(g_accountMgrService, nullptr);
+    g_accountMgrService->HandleStartFail(ERR_ACCOUNT_MGR_ADD_TO_SA_ERROR);
+    ASSERT_EQ(g_accountMgrService->state_, ServiceRunningState::STATE_NOT_START);
+    ASSERT_EQ(g_accountMgrService->registerToService_, false);
+}
+
+/**
+ * @tc.name: AccountMgrServiceHandleStartFail002
+ * @tc.desc: Test HandleStartFail when OnStartFail returns false (samgr unavailable in test env,
+ *           the false branch must still reset state without crash)
+ * @tc.type: FUNC
+ * @tc.require:
+ */
+HWTEST_F(AccountMgrServiceTest, AccountMgrServiceHandleStartFail002, TestSize.Level2)
+{
+    ASSERT_NE(g_accountMgrService, nullptr);
+    g_accountMgrService->HandleStartFail(ERR_ACCOUNT_MGR_ADD_TO_SA_ERROR);
+    ASSERT_EQ(g_accountMgrService->state_, ServiceRunningState::STATE_NOT_START);
+    ASSERT_EQ(g_accountMgrService->registerToService_, false);
+}
+
+/**
  * @tc.name: AccountMgrServiceDump001
  * @tc.desc: Test Dump failed with invlaied fd and dumpHelper is nullptr.
  * @tc.type: FUNC

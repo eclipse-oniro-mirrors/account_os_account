@@ -110,6 +110,7 @@ public:
 private:
     bool Init();
     void SelfClean();
+    void HandleStartFail(int32_t errCode);
     std::int32_t GetDeviceAccountIdFromCurrentProcess();
     bool CreateOsAccountService();
     bool CreateAppAccountService();
