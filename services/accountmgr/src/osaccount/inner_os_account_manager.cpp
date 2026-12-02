@@ -288,7 +288,13 @@ void IInnerOsAccountManager::CreateBaseAdminAccount()
         osAccountInfo.SetCreateTime(time);
         osAccountInfo.SetIsCreateCompleted(true);
         osAccountInfo.SetIsActived(true);  // admin local account is always active
-        osAccountControl_->InsertOsAccount(osAccountInfo);
+        ErrCode errCode = osAccountControl_->InsertOsAccount(osAccountInfo);
+        if (errCode != ERR_OK) {
+            ACCOUNT_LOGE("Fail to insert admin account, errCode %{public}d.", errCode);
+            REPORT_OS_ACCOUNT_FAIL(Constants::ADMIN_LOCAL_ID, Constants::OPERATION_BOOT_CREATE,
+                errCode, "CreateBaseAdminAccount insert failed");
+            return;
+        }
         ReportOsAccountLifeCycle(osAccountInfo.GetLocalId(), Constants::OPERATION_CREATE);
         ACCOUNT_LOGI("OsAccountAccountMgr created admin account end");
     } else {

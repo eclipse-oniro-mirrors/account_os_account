@@ -2639,6 +2639,26 @@ HWTEST_F(OsAccountInnerAccmgrMockTest, IsOsAccountExists_AdminLocalId_001, TestS
     innerMgrService_->osAccountControl_ = oldControl;
 }
 
+/**
+ * @tc.name: CreateBaseAdminAccount_InsertFail_001
+ * @tc.desc: CreateBaseAdminAccount with InsertOsAccount failure → LOGE + REPORT + return, not crash.
+ * @tc.type: FUNC
+ */
+HWTEST_F(OsAccountInnerAccmgrMockTest, CreateBaseAdminAccount_InsertFail_001, TestSize.Level1)
+{
+    auto mockControl = std::make_shared<MockOsAccountControlFileManager>();
+    ASSERT_NE(mockControl, nullptr);
+    auto oldControl = innerMgrService_->osAccountControl_;
+    innerMgrService_->osAccountControl_ = mockControl;
+
+    EXPECT_CALL(*mockControl, InsertOsAccount(testing::_))
+        .WillOnce(testing::Return(ERR_ACCOUNT_COMMON_DATA_NO_SPACE));
+    innerMgrService_->CreateBaseAdminAccount();
+    testing::Mock::VerifyAndClearExpectations(mockControl.get());
+
+    innerMgrService_->osAccountControl_ = oldControl;
+}
+
 /*
  * @tc.name: PrepareActivateOsAccount_Eacces_FirstUser_001
  * @tc.desc: EACCES + no foreground (first user) → tolerate, return ERR_OK
