@@ -25,7 +25,6 @@
 #include "os_account_constants.h"
 #include "os_account_control_file_manager.h"
 #include "os_account_info_json_parser.h"
-#include "os_account_manager_service.h"
 #include "unique_fd.h"
 #include "common_event_support.h"
 #ifdef SUPPORT_DOMAIN_ACCOUNTS
@@ -125,12 +124,9 @@ int32_t AccountBackupRestoreMgr::ValidateBackupName(int32_t localId, const OsAcc
             ERR_ACCOUNT_COMMON_INVALID_PARAMETER, "localName format invalid");
         return ERR_JS_INVALID_PARAMETER;
     }
-    if (OsAccountManagerService::ValidateShortName(backupInfo.GetShortName()) != ERR_OK) {
-        ACCOUNT_LOGE("ValidateBackupName: shortName format invalid, localId=%{public}d", localId);
-        ReportOsAccountOperationFail(localId, Constants::OPERATION_RESTORE,
-            ERR_ACCOUNT_COMMON_INVALID_PARAMETER, "shortName format invalid");
-        return ERR_JS_INVALID_PARAMETER;
-    }
+    // ValidateOsAccount checks both localName and shortName conflicts, but shortName is
+    // not parsed from backup JSON (see ParseBackupJson), so backupInfo.GetShortName() is
+    // always empty and the shortName conflict branch is skipped. Only localName is validated.
     ErrCode errCode = IInnerOsAccountManager::GetInstance().ValidateOsAccount(backupInfo);
     if (errCode == ERR_ACCOUNT_COMMON_NAME_HAD_EXISTED) {
         ACCOUNT_LOGE("ValidateBackupName: localName already exists, localId=%{public}d", localId);
@@ -209,15 +205,6 @@ int32_t AccountBackupRestoreMgr::CheckRestorePreconditions(int32_t localId,
     ret = ValidateDomainBinding(localId, backupInfo, currentInfo);
     if (ret != ERR_OK) {
         return ret;
-    }
-    if (backupInfo.GetType() != currentInfo.GetType()) {
-        ReportOsAccountOperationFail(localId, Constants::OPERATION_RESTORE,
-            ERR_ACCOUNT_COMMON_INVALID_PARAMETER,
-            "type mismatch: backup and current type differ, type will not be updated");
-        ACCOUNT_LOGW("Type mismatch, backup=%{public}d, current=%{public}d, "
-            "type will not be updated, localId=%{public}d",
-            static_cast<int32_t>(backupInfo.GetType()),
-            static_cast<int32_t>(currentInfo.GetType()), localId);
     }
     return ERR_OK;
 }
@@ -516,9 +503,6 @@ OsAccountInfo AccountBackupRestoreMgr::BuildRestoredAccountInfo(const OsAccountI
 {
     OsAccountInfo result = currentInfo;
     result.SetLocalName(backupInfo.GetLocalName());
-    if (result.GetShortName().empty()) {
-        result.SetShortName(backupInfo.GetShortName());
-    }
     result.SetCreatorType(backupInfo.GetCreatorType());
     DomainAccountInfo backupDomainInfo;
     backupInfo.GetDomainInfo(backupDomainInfo);
@@ -582,10 +566,10 @@ bool AccountBackupRestoreMgr::ParseBackupJson(cJSON *jsonRoot, OsAccountInfo &ba
     if (jsonRoot == nullptr) {
         return false;
     }
+    // shortName and type are still written to backup JSON by BuildBackupJson for format
+    // compatibility, but are intentionally not parsed here during restore.
     bool parseSuccess = GetDataByType<int>(jsonRoot, "localId", backupInfo.localId_);
     parseSuccess &= GetDataByType<std::string>(jsonRoot, "localName", backupInfo.localName_);
-    parseSuccess &= GetDataByType<std::string>(jsonRoot, "shortName", backupInfo.shortName_);
-    parseSuccess &= GetDataByType<OsAccountType>(jsonRoot, "type", backupInfo.type_);
     parseSuccess &= GetDataByType<std::string>(jsonRoot, "photo", backupInfo.photo_);
     parseSuccess &= GetDataByType<int32_t>(jsonRoot, "version", backupInfo.version_);
     parseSuccess &= GetDataByType<int32_t>(jsonRoot, "creatorType", backupInfo.creatorType_);

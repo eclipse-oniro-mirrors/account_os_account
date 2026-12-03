@@ -540,16 +540,13 @@ PluginBusinessError *AuthBlocking(const PluginDomainAccountInfo *domainAccountIn
 
 PluginBusinessError *CancelAuth(const uint64_t contextId)
 {
-    if (g_needWaitCancel) {
-        g_needWaitCancel = false;
-        g_Cv.notify_all();
-    }
     PluginBusinessError *error = (PluginBusinessError *)malloc(sizeof(PluginBusinessError));
     if (error == nullptr) {
         return nullptr;
     }
     error->code = 0;
     error->msg.data = nullptr;
+    bool needNotify = g_needWaitCancel;
     {
         std::lock_guard<std::mutex> lock(g_mutex);
         ACCOUNT_LOGI("Mock cancel begin");
@@ -564,7 +561,16 @@ PluginBusinessError *CancelAuth(const uint64_t contextId)
             errorCallback->code = ERR_JS_AUTH_CANCELLED;
             errorCallback->msg.data = nullptr;
         }
+        // Invoke the cancel callback FIRST so AuthResultInfoCallback consumes
+        // (erases) the contextId via check-then-consume. Only after that do we
+        // wake the AuthBlocking thread — its subsequent success callback (code=0)
+        // will find the context already gone and no-op, exercising the
+        // "auth callback fires after cancel" path deterministically.
         g_authResultInfoCallback(contextId, authResultInfo, errorCallback);
+    }
+    if (needNotify) {
+        g_needWaitCancel = false;
+        g_Cv.notify_all();
     }
     return error;
 }

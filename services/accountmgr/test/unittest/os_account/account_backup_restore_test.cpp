@@ -337,7 +337,7 @@ HWTEST_F(AccountBackupRestoreUnitTest, OnRestore_InvalidBackupJson_001, TestSize
 HWTEST_F(AccountBackupRestoreUnitTest, OnRestore_NotExistAccount_001, TestSize.Level2)
 {
     std::string backupJson = R"({"localId":99998, "localName":"Ghost", )"
-        R"("shortName":"g", "type":1, "photo":"", "version":1, "creatorType":0})";
+        R"("type":1, "photo":"", "version":1, "creatorType":0})";
     std::string path = WriteTempFile(backupJson);
     ASSERT_FALSE(path.empty());
     int32_t fd = open(path.c_str(), O_RDONLY);
@@ -511,7 +511,6 @@ HWTEST_F(AccountBackupRestoreUnitTest, OnRestore_NonForeground_Succeeds_001, Tes
     mgr.foregroundAccountMap_.Erase(Constants::DEFAULT_DISPLAY_ID);
     std::string backupJson = std::string("{\"localId\":") + std::to_string(TEST_LOCAL_ID) +
         ", \"localName\":\"" + TEST_LOCAL_NAME + "\"" +
-        ", \"shortName\":\"" + TEST_SHORT_NAME + "\"" +
         ", \"type\":1, \"photo\":\"\", \"version\":1, \"creatorType\":0}";
     std::string path = WriteTempFile(backupJson);
     ASSERT_FALSE(path.empty());
@@ -542,7 +541,6 @@ HWTEST_F(AccountBackupRestoreUnitTest, OnRestore_NameConflict_001, TestSize.Leve
     ASSERT_GT(conflictId, 0);
     std::string backupJson = std::string("{\"localId\":") + std::to_string(TEST_LOCAL_ID) +
         ", \"localName\":\"" + TEST_LOCAL_NAME + "\"" +
-        ", \"shortName\":\"" + TEST_SHORT_NAME + "\"" +
         ", \"type\":1, \"photo\":\"\", \"version\":1, \"creatorType\":0}";
     std::string path = WriteTempFile(backupJson);
     ASSERT_FALSE(path.empty());
@@ -559,76 +557,6 @@ HWTEST_F(AccountBackupRestoreUnitTest, OnRestore_NameConflict_001, TestSize.Leve
     remove(path.c_str());
     EXPECT_NE(ret, ERR_OK);
     RemoveTestAccount(conflictId);
-}
-
-/**
- * @tc.name: OnRestore_ShortNameConflict_001
- * @tc.desc: AC-2.7 OnRestore with duplicate shortName returns error
- * @tc.type: FUNC
- */
-HWTEST_F(AccountBackupRestoreUnitTest, OnRestore_ShortNameConflict_001, TestSize.Level2)
-{
-    int32_t conflictId = CreateTestAccount(205, "ShortNameHolder");
-    ASSERT_GT(conflictId, 0);
-    OsAccountInfo conflictInfo;
-    conflictInfo.SetLocalId(conflictId);
-    conflictInfo.SetLocalName("ShortNameHolder");
-    conflictInfo.SetShortName(TEST_SHORT_NAME);
-    conflictInfo.SetType(OsAccountType::NORMAL);
-    conflictInfo.SetIsCreateCompleted(true);
-    IInnerOsAccountManager::GetInstance().GetFileController().UpdateOsAccount(
-        conflictInfo);
-    std::string backupJson = std::string("{\"localId\":") + std::to_string(TEST_LOCAL_ID) +
-        ", \"localName\":\"" + TEST_LOCAL_NAME + "\"" +
-        ", \"shortName\":\"" + TEST_SHORT_NAME + "\"" +
-        ", \"type\":1, \"photo\":\"\", \"version\":1, \"creatorType\":0}";
-    std::string path = WriteTempFile(backupJson);
-    ASSERT_FALSE(path.empty());
-    int32_t fd = open(path.c_str(), O_RDONLY);
-    ASSERT_GE(fd, 0);
-    MessageParcel data;
-    MessageParcel reply;
-    data.WriteFileDescriptor(fd);
-    std::string json = R"([{"type":"userId", "detail":")" +
-        std::to_string(TEST_LOCAL_ID) + R"("}])";
-    data.WriteString(json);
-    int32_t ret = AccountBackupRestoreMgr::GetInstance().OnRestore(data, reply);
-    close(fd);
-    remove(path.c_str());
-    EXPECT_NE(ret, ERR_OK);
-    RemoveTestAccount(conflictId);
-}
-
-/**
- * @tc.name: OnRestore_TypeMismatch_001
- * @tc.desc: AC-2.8 OnRestore with different type does not block
- * @tc.type: FUNC
- */
-HWTEST_F(AccountBackupRestoreUnitTest, OnRestore_TypeMismatch_001, TestSize.Level2)
-{
-    std::string backupJson = std::string("{\"localId\":") + std::to_string(TEST_LOCAL_ID) +
-        ", \"localName\":\"" + TEST_LOCAL_NAME + "\"" +
-        ", \"shortName\":\"" + TEST_SHORT_NAME + "\"" +
-        ", \"type\":0, \"photo\":\"\", \"version\":1, \"creatorType\":0}";
-    std::string path = WriteTempFile(backupJson);
-    ASSERT_FALSE(path.empty());
-    int32_t fd = open(path.c_str(), O_RDONLY);
-    ASSERT_GE(fd, 0);
-    MessageParcel data;
-    MessageParcel reply;
-    data.WriteFileDescriptor(fd);
-    std::string json = R"([{"type":"userId", "detail":")" +
-        std::to_string(TEST_LOCAL_ID) + R"("}])";
-    data.WriteString(json);
-    int32_t ret = AccountBackupRestoreMgr::GetInstance().OnRestore(data, reply);
-    close(fd);
-    remove(path.c_str());
-    EXPECT_EQ(ret, ERR_OK);
-    OsAccountInfo info;
-    IInnerOsAccountManager::GetInstance().QueryOsAccountById(
-        TEST_LOCAL_ID, info);
-    EXPECT_EQ(static_cast<int32_t>(info.GetType()),
-        static_cast<int32_t>(OsAccountType::NORMAL));
 }
 
 #ifdef SUPPORT_DOMAIN_ACCOUNTS
@@ -656,7 +584,7 @@ HWTEST_F(AccountBackupRestoreUnitTest, OnRestore_DomainBindingConflict_SkippedWh
         domainAccount);
     std::string backupJson = std::string("{\"localId\":") +
         std::to_string(domainAccountId) +
-        ", \"localName\":\"DomainAccount\", \"shortName\":\"d\", "
+        ", \"localName\":\"DomainAccount\", "
         "\"type\":1, \"photo\":\"\", \"version\":1, \"creatorType\":0}";
     std::string path = WriteTempFile(backupJson);
     ASSERT_FALSE(path.empty());
@@ -700,7 +628,7 @@ HWTEST_F(AccountBackupRestoreUnitTest, OnRestore_DomainAlreadyBoundByOther_Skipp
     ASSERT_GT(accountB, 0);
     std::string backupJson = std::string("{\"localId\":") +
         std::to_string(accountB) +
-        ", \"localName\":\"AccountB\", \"shortName\":\"b\", "
+        ", \"localName\":\"AccountB\", "
         "\"type\":1, \"photo\":\"\", \"version\":1, \"creatorType\":0}";
     std::string path = WriteTempFile(backupJson);
     ASSERT_FALSE(path.empty());
@@ -730,7 +658,7 @@ HWTEST_F(AccountBackupRestoreUnitTest, OnRestore_DomainAlreadyBoundByOther_Skipp
 HWTEST_F(AccountBackupRestoreUnitTest, OnRestore_OldVersionData_MissingOptionalFields_001, TestSize.Level2)
 {
     std::string backupJson = std::string("{\"localId\":") + std::to_string(TEST_LOCAL_ID) +
-        ", \"localName\":\"OldVersionName\", \"shortName\":\"OldShort\", "
+        ", \"localName\":\"OldVersionName\", "
         "\"type\":1, \"photo\":\"\", \"version\":0, \"creatorType\":0}";
     std::string path = WriteTempFile(backupJson);
     ASSERT_FALSE(path.empty());
@@ -750,7 +678,6 @@ HWTEST_F(AccountBackupRestoreUnitTest, OnRestore_OldVersionData_MissingOptionalF
     IInnerOsAccountManager::GetInstance().QueryOsAccountById(
         TEST_LOCAL_ID, info);
     EXPECT_EQ(info.GetLocalName(), "OldVersionName");
-    EXPECT_EQ(info.GetShortName(), TEST_SHORT_NAME);
     DomainAccountInfo domainInfo;
     info.GetDomainInfo(domainInfo);
     EXPECT_TRUE(domainInfo.domain_.empty());
@@ -765,7 +692,6 @@ HWTEST_F(AccountBackupRestoreUnitTest, OnRestore_FutureVersionData_UnknownFields
 {
     std::string backupJson = std::string("{\"localId\":") + std::to_string(TEST_LOCAL_ID) +
         ", \"localName\":\"" + TEST_LOCAL_NAME + "\"" +
-        ", \"shortName\":\"" + TEST_SHORT_NAME + "\"" +
         ", \"type\":1, \"photo\":\"test\", \"version\":1, \"creatorType\":0, "
         "\"futureField\":\"xxx\", \"extraData\":123}";
     std::string path = WriteTempFile(backupJson);
@@ -802,7 +728,6 @@ HWTEST_F(AccountBackupRestoreUnitTest, OnRestore_DoesNotChangeActivationState_00
     bool beforeVerified = beforeInfo.GetIsVerified();
     std::string backupJson = std::string("{\"localId\":") + std::to_string(TEST_LOCAL_ID) +
         ", \"localName\":\"" + TEST_LOCAL_NAME + "\"" +
-        ", \"shortName\":\"" + TEST_SHORT_NAME + "\"" +
         ", \"type\":1, \"photo\":\"\", \"version\":1, \"creatorType\":0}";
     std::string path = WriteTempFile(backupJson);
     ASSERT_FALSE(path.empty());
@@ -837,7 +762,6 @@ HWTEST_F(AccountBackupRestoreUnitTest, OnRestore_ConstraintsReinitializedByType_
         OsAccountType::NORMAL, expectedConstraints);
     std::string backupJson = std::string("{\"localId\":") + std::to_string(TEST_LOCAL_ID) +
         ", \"localName\":\"" + TEST_LOCAL_NAME + "\"" +
-        ", \"shortName\":\"" + TEST_SHORT_NAME + "\"" +
         ", \"type\":1, \"photo\":\"\", \"version\":1, \"creatorType\":0, "
         "\"constraints\":[\"fake_constraint_1\", \"fake_constraint_2\"]}";
     std::string path = WriteTempFile(backupJson);
@@ -874,7 +798,7 @@ HWTEST_F(AccountBackupRestoreUnitTest, OnRestore_NoCrossUserInterference_001, Te
     int32_t accountA = CreateTestAccount(206, "AccountA_Original");
     ASSERT_GT(accountA, 0);
     std::string backupJson = std::string("{\"localId\":") + std::to_string(TEST_LOCAL_ID) +
-        ", \"localName\":\"RestoredName\", \"shortName\":\"RS\", "
+        ", \"localName\":\"RestoredName\", "
         "\"type\":1, \"photo\":\"\", \"version\":1, \"creatorType\":0}";
     std::string path = WriteTempFile(backupJson);
     ASSERT_FALSE(path.empty());
@@ -945,33 +869,7 @@ HWTEST_F(AccountBackupRestoreUnitTest, OnBackup_EndToEnd_ReturnsBackupData_001, 
 HWTEST_F(AccountBackupRestoreUnitTest, OnRestore_LocalIdMismatch_ReturnsError_001, TestSize.Level2)
 {
     std::string backupJson = std::string("{\"localId\":999, \"") +
-        "\"localName\":\"Mismatch\", \"shortName\":\"MS\", "
-        "\"type\":1, \"photo\":\"\", \"version\":1, \"creatorType\":0}";
-    std::string path = WriteTempFile(backupJson);
-    ASSERT_FALSE(path.empty());
-    int32_t fd = open(path.c_str(), O_RDONLY);
-    ASSERT_GE(fd, 0);
-    MessageParcel data;
-    MessageParcel reply;
-    data.WriteFileDescriptor(fd);
-    std::string json = R"([{"type":"userId", "detail":")" +
-        std::to_string(TEST_LOCAL_ID) + R"("}])";
-    data.WriteString(json);
-    int32_t ret = AccountBackupRestoreMgr::GetInstance().OnRestore(data, reply);
-    close(fd);
-    remove(path.c_str());
-    EXPECT_EQ(ret, ERR_JS_INVALID_PARAMETER);
-}
-
-/**
- * @tc.name: OnRestore_MissingField_ReturnsError_001
- * @tc.desc: ParseBackupJson strong validation - missing field returns 12300002
- * @tc.type: FUNC
- */
-HWTEST_F(AccountBackupRestoreUnitTest, OnRestore_MissingField_ReturnsError_001, TestSize.Level2)
-{
-    std::string backupJson = std::string("{\"localId\":") + std::to_string(TEST_LOCAL_ID) +
-        ", \"localName\":\"MissingShortName\", "
+        "\"localName\":\"Mismatch\", "
         "\"type\":1, \"photo\":\"\", \"version\":1, \"creatorType\":0}";
     std::string path = WriteTempFile(backupJson);
     ASSERT_FALSE(path.empty());
@@ -997,7 +895,6 @@ HWTEST_F(AccountBackupRestoreUnitTest, OnRestore_MissingField_ReturnsError_001, 
 HWTEST_F(AccountBackupRestoreUnitTest, OnRestore_MissingLocalId_ReturnsError_001, TestSize.Level2)
 {
     std::string backupJson = std::string("{\"localName\":\"") + TEST_LOCAL_NAME + "\"" +
-        ", \"shortName\":\"" + TEST_SHORT_NAME + "\"" +
         ", \"type\":1, \"photo\":\"\", \"version\":1, \"creatorType\":0}";
     std::string path = WriteTempFile(backupJson);
     ASSERT_FALSE(path.empty());
@@ -1023,35 +920,7 @@ HWTEST_F(AccountBackupRestoreUnitTest, OnRestore_MissingLocalId_ReturnsError_001
 HWTEST_F(AccountBackupRestoreUnitTest, OnRestore_MissingLocalName_ReturnsError_001, TestSize.Level2)
 {
     std::string backupJson = std::string("{\"localId\":") + std::to_string(TEST_LOCAL_ID) +
-        ", \"shortName\":\"" + TEST_SHORT_NAME + "\"" +
         ", \"type\":1, \"photo\":\"\", \"version\":1, \"creatorType\":0}";
-    std::string path = WriteTempFile(backupJson);
-    ASSERT_FALSE(path.empty());
-    int32_t fd = open(path.c_str(), O_RDONLY);
-    ASSERT_GE(fd, 0);
-    MessageParcel data;
-    MessageParcel reply;
-    data.WriteFileDescriptor(fd);
-    std::string json = R"([{"type":"userId", "detail":")" +
-        std::to_string(TEST_LOCAL_ID) + R"("}])";
-    data.WriteString(json);
-    int32_t ret = AccountBackupRestoreMgr::GetInstance().OnRestore(data, reply);
-    close(fd);
-    remove(path.c_str());
-    EXPECT_EQ(ret, ERR_JS_INVALID_PARAMETER);
-}
-
-/**
- * @tc.name: OnRestore_MissingType_ReturnsError_001
- * @tc.desc: T-02 ParseBackupJson strong validation - missing type
- * @tc.type: FUNC
- */
-HWTEST_F(AccountBackupRestoreUnitTest, OnRestore_MissingType_ReturnsError_001, TestSize.Level2)
-{
-    std::string backupJson = std::string("{\"localId\":") + std::to_string(TEST_LOCAL_ID) +
-        ", \"localName\":\"" + TEST_LOCAL_NAME + "\"" +
-        ", \"shortName\":\"" + TEST_SHORT_NAME + "\"" +
-        ", \"photo\":\"\", \"version\":1, \"creatorType\":0}";
     std::string path = WriteTempFile(backupJson);
     ASSERT_FALSE(path.empty());
     int32_t fd = open(path.c_str(), O_RDONLY);
@@ -1077,7 +946,6 @@ HWTEST_F(AccountBackupRestoreUnitTest, OnRestore_MissingPhoto_ReturnsError_001, 
 {
     std::string backupJson = std::string("{\"localId\":") + std::to_string(TEST_LOCAL_ID) +
         ", \"localName\":\"" + TEST_LOCAL_NAME + "\"" +
-        ", \"shortName\":\"" + TEST_SHORT_NAME + "\"" +
         ", \"type\":1, \"version\":1, \"creatorType\":0}";
     std::string path = WriteTempFile(backupJson);
     ASSERT_FALSE(path.empty());
@@ -1104,7 +972,6 @@ HWTEST_F(AccountBackupRestoreUnitTest, OnRestore_MissingVersion_ReturnsError_001
 {
     std::string backupJson = std::string("{\"localId\":") + std::to_string(TEST_LOCAL_ID) +
         ", \"localName\":\"" + TEST_LOCAL_NAME + "\"" +
-        ", \"shortName\":\"" + TEST_SHORT_NAME + "\"" +
         ", \"type\":1, \"photo\":\"\"}";
     std::string path = WriteTempFile(backupJson);
     ASSERT_FALSE(path.empty());
@@ -1131,7 +998,6 @@ HWTEST_F(AccountBackupRestoreUnitTest, OnRestore_MissingDomainInfo_Succeeds_001,
 {
     std::string backupJson = std::string("{\"localId\":") + std::to_string(TEST_LOCAL_ID) +
         ", \"localName\":\"" + TEST_LOCAL_NAME + "\"" +
-        ", \"shortName\":\"" + TEST_SHORT_NAME + "\"" +
         ", \"type\":1, \"photo\":\"\", \"version\":1, \"creatorType\":0}";
     std::string path = WriteTempFile(backupJson);
     ASSERT_FALSE(path.empty());
@@ -1158,7 +1024,6 @@ HWTEST_F(AccountBackupRestoreUnitTest, OnRestore_MissingCreatorType_ReturnsError
 {
     std::string backupJson = std::string("{\"localId\":") + std::to_string(TEST_LOCAL_ID) +
         ", \"localName\":\"" + TEST_LOCAL_NAME + "\"" +
-        ", \"shortName\":\"" + TEST_SHORT_NAME + "\"" +
         ", \"type\":1, \"photo\":\"\", \"version\":1}";
     std::string path = WriteTempFile(backupJson);
     ASSERT_FALSE(path.empty());
@@ -1241,7 +1106,6 @@ HWTEST_F(AccountBackupRestoreUnitTest, OnExtension_Restore_DispatchToHandler_001
 {
     std::string backupJson = std::string("{\"localId\":") + std::to_string(TEST_LOCAL_ID) +
         ", \"localName\":\"" + TEST_LOCAL_NAME + "\"" +
-        ", \"shortName\":\"" + TEST_SHORT_NAME + "\"" +
         ", \"type\":1, \"photo\":\"\", \"version\":1, \"creatorType\":0}";
     std::string path = WriteTempFile(backupJson);
     ASSERT_FALSE(path.empty());
@@ -1289,7 +1153,7 @@ HWTEST_F(AccountBackupRestoreUnitTest, OnExtension_UnknownExtension_ReturnsInval
 HWTEST_F(AccountBackupRestoreUnitTest, OnRestore_EmptyLocalName_ReturnsError_001, TestSize.Level2)
 {
     std::string backupJson = std::string("{\"localId\":") + std::to_string(TEST_LOCAL_ID) +
-        ", \"localName\":\"\", \"shortName\":\"" + TEST_SHORT_NAME + "\"" +
+        ", \"localName\":\"\"" +
         ", \"type\":1, \"photo\":\"\", \"version\":1, \"creatorType\":0}";
     std::string path = WriteTempFile(backupJson);
     ASSERT_FALSE(path.empty());
@@ -1773,36 +1637,6 @@ HWTEST_F(AccountBackupRestoreUnitTest, ValidateBackupName_LocalNameTooLong_Retur
 {
     OsAccountInfo backupInfo;
     backupInfo.SetLocalName(std::string(Constants::LOCAL_NAME_MAX_SIZE, 'x'));
-    backupInfo.SetType(OsAccountType::NORMAL);
-    int32_t ret = AccountBackupRestoreMgr::GetInstance().ValidateBackupName(TEST_LOCAL_ID, backupInfo);
-    EXPECT_EQ(ret, ERR_JS_INVALID_PARAMETER);
-}
-
-/**
- * @tc.name: ValidateBackupName_ShortNameSpecialChar_ReturnsError_001
- * @tc.desc: ValidateBackupName rejects shortName containing special characters
- * @tc.type: FUNC
- */
-HWTEST_F(AccountBackupRestoreUnitTest, ValidateBackupName_ShortNameSpecialChar_ReturnsError_001, TestSize.Level1)
-{
-    OsAccountInfo backupInfo;
-    backupInfo.SetLocalName("ValidName");
-    backupInfo.SetShortName("bad<name");
-    backupInfo.SetType(OsAccountType::NORMAL);
-    int32_t ret = AccountBackupRestoreMgr::GetInstance().ValidateBackupName(TEST_LOCAL_ID, backupInfo);
-    EXPECT_EQ(ret, ERR_JS_INVALID_PARAMETER);
-}
-
-/**
- * @tc.name: ValidateBackupName_ShortNameDot_ReturnsError_001
- * @tc.desc: ValidateBackupName rejects shortName equal to "."
- * @tc.type: FUNC
- */
-HWTEST_F(AccountBackupRestoreUnitTest, ValidateBackupName_ShortNameDot_ReturnsError_001, TestSize.Level1)
-{
-    OsAccountInfo backupInfo;
-    backupInfo.SetLocalName("ValidName");
-    backupInfo.SetShortName(".");
     backupInfo.SetType(OsAccountType::NORMAL);
     int32_t ret = AccountBackupRestoreMgr::GetInstance().ValidateBackupName(TEST_LOCAL_ID, backupInfo);
     EXPECT_EQ(ret, ERR_JS_INVALID_PARAMETER);
