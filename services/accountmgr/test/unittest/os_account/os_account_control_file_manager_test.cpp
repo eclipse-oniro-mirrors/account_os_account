@@ -1164,6 +1164,8 @@ HWTEST_F(OsAccountControlFileManagerUnitTest, ModifyPosixInfo003, TestSize.Level
  */
 HWTEST_F(OsAccountControlFileManagerUnitTest, FlushPosixFileSync001, TestSize.Level1)
 {
+    g_controlManager->Init();
+    g_controlManager->accountFileOperator_->CreateDir(Constants::USER_INFO_BASE);
     int id = 0;
     g_controlManager->GetAllowCreateId(id);
     OsAccountInfo osAccountInfo(id, STRING_TEST_USER_NAME, OS_ACCOUNT_TYPE, STRING_TEST_USER_SHELLNUMBER);
