@@ -273,11 +273,10 @@ ErrCode IInnerOsAccountManager::RetryToInsertOsAccount(OsAccountInfo &osAccountI
 #endif
 void IInnerOsAccountManager::CreateBaseAdminAccount()
 {
-    ACCOUNT_LOGI("Start to create admin account");
     bool isExistsAccount = false;
     osAccountControl_->IsOsAccountExists(Constants::ADMIN_LOCAL_ID, isExistsAccount);
     if (!isExistsAccount) {
-        ReportOsAccountLifeCycle(Constants::ADMIN_LOCAL_ID, Constants::OPERATION_BOOT_CREATE);
+        ACCOUNT_LOGI("Start to create admin account");
         int64_t serialNumber =
             Constants::CARRY_NUM * Constants::SERIAL_NUMBER_NUM_START_FOR_ADMIN + Constants::ADMIN_LOCAL_ID;
         OsAccountInfo osAccountInfo(
@@ -296,6 +295,7 @@ void IInnerOsAccountManager::CreateBaseAdminAccount()
             return;
         }
         ReportOsAccountLifeCycle(osAccountInfo.GetLocalId(), Constants::OPERATION_CREATE);
+        ReportOsAccountLifeCycle(osAccountInfo.GetLocalId(), Constants::OPERATION_BOOT_CREATE);
         ACCOUNT_LOGI("OsAccountAccountMgr created admin account end");
     } else {
         ACCOUNT_LOGI("OsAccountAccountMgr admin account already exists");
