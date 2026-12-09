@@ -456,47 +456,7 @@ HWTEST_F(OsAccountManagerServiceNoPermissionModuleTest, OsAccountManagerServiceM
 }
 
 #if defined(HAS_KV_STORE_PART) && defined(DISTRIBUTED_FEATURE_ENABLED)
-/**
- * @tc.name: OsAccountManagerServiceModuleTest109
- * @tc.desc: Test GetCreatedOsAccountNumFromDatabase PermissionCheck failed.
- * @tc.type: FUNC
- * @tc.require:
- */
-HWTEST_F(OsAccountManagerServiceNoPermissionModuleTest, OsAccountManagerServiceModuleTest109, TestSize.Level1)
-{
-    setuid(TEST_UID);
-    int createdOsAccountNum;
-    EXPECT_EQ(ERR_ACCOUNT_COMMON_PERMISSION_DENIED,
-        osAccountManagerService_->GetCreatedOsAccountNumFromDatabase(STORE_ID, createdOsAccountNum));
-}
 
-/**
- * @tc.name: OsAccountManagerServiceModuleTest110
- * @tc.desc: Test GetOsAccountFromDatabase PermissionCheck failed.
- * @tc.type: FUNC
- * @tc.require:
- */
-HWTEST_F(OsAccountManagerServiceNoPermissionModuleTest, OsAccountManagerServiceModuleTest110, TestSize.Level1)
-{
-    setuid(TEST_UID);
-    OsAccountInfo osAccountInfo;
-    EXPECT_EQ(ERR_ACCOUNT_COMMON_PERMISSION_DENIED,
-        osAccountManagerService_->GetOsAccountFromDatabase(STORE_ID, MAIN_ACCOUNT_ID, osAccountInfo));
-}
-
-/**
- * @tc.name: OsAccountManagerServiceModuleTest111
- * @tc.desc: Test GetOsAccountListFromDatabase PermissionCheck failed.
- * @tc.type: FUNC
- * @tc.require:
- */
-HWTEST_F(OsAccountManagerServiceNoPermissionModuleTest, OsAccountManagerServiceModuleTest111, TestSize.Level1)
-{
-    setuid(TEST_UID);
-    std::vector<OsAccountInfo> osAccountList;
-    EXPECT_EQ(ERR_ACCOUNT_COMMON_PERMISSION_DENIED,
-        osAccountManagerService_->GetOsAccountListFromDatabase(STORE_ID, osAccountList));
-}
 #endif // defined(HAS_KV_STORE_PART) && defined(DISTRIBUTED_FEATURE_ENABLED)
 
 /**

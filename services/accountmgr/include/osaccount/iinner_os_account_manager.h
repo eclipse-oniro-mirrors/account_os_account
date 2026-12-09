@@ -104,14 +104,6 @@ public:
     ErrCode ReadSubProfileContext(int32_t localId, SubProfileContext &data);
 #endif
     ErrCode IsAllowedCreateAdmin(bool &isAllowedCreateAdmin) override;
-    ErrCode GetCreatedOsAccountNumFromDatabase(const std::string& storeID,
-        int &createdOsAccountNum) override;
-    ErrCode GetSerialNumberFromDatabase(const std::string& storeID, int64_t &serialNumber) override;
-    ErrCode GetMaxAllowCreateIdFromDatabase(const std::string& storeID, int &id) override;
-    ErrCode GetOsAccountFromDatabase(const std::string& storeID, const int id,
-        OsAccountInfo &osAccountInfo) override;
-    ErrCode GetOsAccountListFromDatabase(const std::string& storeID,
-        std::vector<OsAccountInfo> &osAccountList) override;
     ErrCode QueryActiveOsAccountIds(std::vector<int32_t>& ids) override;
     ErrCode GetUnlockedOsAccountLocalIds(std::vector<int32_t>& ids) override;
     ErrCode QueryOsAccountConstraintSourceTypes(const int32_t id,

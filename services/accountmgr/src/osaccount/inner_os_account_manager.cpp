@@ -4045,40 +4045,6 @@ ErrCode IInnerOsAccountManager::IsAllowedCreateAdmin(bool &isAllowedCreateAdmin)
     return osAccountControl_->IsAllowedCreateAdmin(isAllowedCreateAdmin);
 }
 
-ErrCode IInnerOsAccountManager::GetCreatedOsAccountNumFromDatabase(const std::string& storeID,
-    int &createdOsAccountNum)
-{
-    return osAccountControl_->GetCreatedOsAccountNumFromDatabase(storeID, createdOsAccountNum);
-}
-
-ErrCode IInnerOsAccountManager::GetSerialNumberFromDatabase(const std::string& storeID,
-    int64_t &serialNumber)
-{
-    return osAccountControl_->GetSerialNumberFromDatabase(storeID, serialNumber);
-}
-
-ErrCode IInnerOsAccountManager::GetMaxAllowCreateIdFromDatabase(const std::string& storeID, int &id)
-{
-#ifdef ENABLE_MULTIPLE_OS_ACCOUNTS
-    return osAccountControl_->GetMaxAllowCreateIdFromDatabase(storeID, id);
-#else
-    id = Constants::START_USER_ID;
-    return ERR_OK;
-#endif // ENABLE_MULTIPLE_OS_ACCOUNTS
-}
-
-ErrCode IInnerOsAccountManager::GetOsAccountFromDatabase(const std::string& storeID, const int id,
-    OsAccountInfo &osAccountInfo)
-{
-    return osAccountControl_->GetOsAccountFromDatabase(storeID, id, osAccountInfo);
-}
-
-ErrCode IInnerOsAccountManager::GetOsAccountListFromDatabase(const std::string& storeID,
-    std::vector<OsAccountInfo> &osAccountList)
-{
-    return osAccountControl_->GetOsAccountListFromDatabase(storeID, osAccountList);
-}
-
 void IInnerOsAccountManager::RemoveLocalIdToOperating(int32_t localId)
 {
     std::lock_guard<std::mutex> lock(operatingMutex_);

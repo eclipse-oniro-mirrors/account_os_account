@@ -2006,51 +2006,11 @@ ErrCode OsAccountControlFileManager::IsAllowedCreateAdmin(bool &isAllowedCreateA
     return osAccountFileOperator_->IsAllowedCreateAdmin(isAllowedCreateAdmin);
 }
 
-ErrCode OsAccountControlFileManager::GetCreatedOsAccountNumFromDatabase(const std::string& storeID,
-    int &createdOsAccountNum)
-{
-#if defined(HAS_KV_STORE_PART) && defined(DISTRIBUTED_FEATURE_ENABLED)
-    return osAccountDataBaseOperator_->GetCreatedOsAccountNumFromDatabase(storeID, createdOsAccountNum);
-#else
-    return ERR_ACCOUNT_COMMON_INTERFACE_NOT_SUPPORT_ERROR;
-#endif // defined(HAS_KV_STORE_PART) && defined(DISTRIBUTED_FEATURE_ENABLED)
-}
-
-ErrCode OsAccountControlFileManager::GetSerialNumberFromDatabase(const std::string& storeID,
-    int64_t &serialNumber)
-{
-#if defined(HAS_KV_STORE_PART) && defined(DISTRIBUTED_FEATURE_ENABLED)
-    return osAccountDataBaseOperator_->GetSerialNumberFromDatabase(storeID, serialNumber);
-#else
-    return ERR_ACCOUNT_COMMON_INTERFACE_NOT_SUPPORT_ERROR;
-#endif // defined(HAS_KV_STORE_PART) && defined(DISTRIBUTED_FEATURE_ENABLED)
-}
-
-ErrCode OsAccountControlFileManager::GetMaxAllowCreateIdFromDatabase(const std::string& storeID,
-    int &id)
-{
-#if defined(HAS_KV_STORE_PART) && defined(DISTRIBUTED_FEATURE_ENABLED)
-    return osAccountDataBaseOperator_->GetMaxAllowCreateIdFromDatabase(storeID, id);
-#else
-    return ERR_ACCOUNT_COMMON_INTERFACE_NOT_SUPPORT_ERROR;
-#endif // defined(HAS_KV_STORE_PART) && defined(DISTRIBUTED_FEATURE_ENABLED)
-}
-
 ErrCode OsAccountControlFileManager::GetOsAccountFromDatabase(const std::string& storeID,
     const int id, OsAccountInfo &osAccountInfo)
 {
 #if defined(HAS_KV_STORE_PART) && defined(DISTRIBUTED_FEATURE_ENABLED)
     return osAccountDataBaseOperator_->GetOsAccountFromDatabase(storeID, id, osAccountInfo);
-#else
-    return ERR_ACCOUNT_COMMON_INTERFACE_NOT_SUPPORT_ERROR;
-#endif // defined(HAS_KV_STORE_PART) && defined(DISTRIBUTED_FEATURE_ENABLED)
-}
-
-ErrCode OsAccountControlFileManager::GetOsAccountListFromDatabase(const std::string& storeID,
-    std::vector<OsAccountInfo> &osAccountList)
-{
-#if defined(HAS_KV_STORE_PART) && defined(DISTRIBUTED_FEATURE_ENABLED)
-    return osAccountDataBaseOperator_->GetOsAccountListFromDatabase(storeID, osAccountList);
 #else
     return ERR_ACCOUNT_COMMON_INTERFACE_NOT_SUPPORT_ERROR;
 #endif // defined(HAS_KV_STORE_PART) && defined(DISTRIBUTED_FEATURE_ENABLED)

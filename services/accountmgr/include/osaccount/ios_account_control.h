@@ -62,15 +62,8 @@ public:
     virtual bool CheckConstraints(const std::vector<std::string> &constraints) = 0;
     virtual ErrCode IsAllowedCreateAdmin(bool &isAllowedCreateAdmin) = 0;
 
-    virtual ErrCode GetCreatedOsAccountNumFromDatabase(const std::string& storeID,
-        int &createdOsAccountNum) = 0;
-    virtual ErrCode GetSerialNumberFromDatabase(const std::string& storeID,
-        int64_t &serialNumber) = 0;
-    virtual ErrCode GetMaxAllowCreateIdFromDatabase(const std::string& storeID, int &id) = 0;
     virtual ErrCode GetOsAccountFromDatabase(const std::string& storeID,
         const int id, OsAccountInfo &osAccountInfo) = 0;
-    virtual ErrCode GetOsAccountListFromDatabase(const std::string& storeID,
-        std::vector<OsAccountInfo> &osAccountList) = 0;
 
     virtual ErrCode RemoveOAConstraintsInfo(const int32_t id) = 0;
     virtual ErrCode IsFromBaseOAConstraintsList(const int32_t id, const std::string constraint, bool &isExits) = 0;

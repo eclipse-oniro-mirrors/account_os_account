@@ -92,15 +92,8 @@ public:
     bool CheckConstraints(const std::vector<std::string> &constraints) override;
     ErrCode IsAllowedCreateAdmin(bool &isAllowedCreateAdmin) override;
 
-    ErrCode GetCreatedOsAccountNumFromDatabase(const std::string& storeID,
-        int &createdOsAccountNum) override;
-    ErrCode GetSerialNumberFromDatabase(const std::string& storeID,
-        int64_t &serialNumber) override;
-    ErrCode GetMaxAllowCreateIdFromDatabase(const std::string& storeID, int &id) override;
     ErrCode GetOsAccountFromDatabase(const std::string& storeID,
         const int id, OsAccountInfo& osAccountInfo) override;
-    ErrCode GetOsAccountListFromDatabase(const std::string& storeID,
-        std::vector<OsAccountInfo>& osAccountList) override;
 
     ErrCode RemoveOAConstraintsInfo(const int32_t id) override;
     ErrCode IsFromBaseOAConstraintsList(const int32_t id, const std::string constraint, bool &isExits) override;

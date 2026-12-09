@@ -80,14 +80,6 @@ public:
     virtual ErrCode GetOsAccountCredentialId(const int id, uint64_t &credentialId) = 0;
     virtual ErrCode SetOsAccountCredentialId(const int id, uint64_t credentialId) = 0;
     virtual ErrCode IsAllowedCreateAdmin(bool &isAllowedCreateAdmin) = 0;
-    virtual ErrCode GetCreatedOsAccountNumFromDatabase(const std::string& storeID,
-        int &createdOsAccountNum) = 0;
-    virtual ErrCode GetSerialNumberFromDatabase(const std::string& storeID, int64_t &serialNumber) = 0;
-    virtual ErrCode GetMaxAllowCreateIdFromDatabase(const std::string& storeID, int &id) = 0;
-    virtual ErrCode GetOsAccountFromDatabase(const std::string& storeID, const int id,
-        OsAccountInfo &osAccountInfo) = 0;
-    virtual ErrCode GetOsAccountListFromDatabase(const std::string& storeID,
-        std::vector<OsAccountInfo> &osAccountList) = 0;
     virtual ErrCode QueryActiveOsAccountIds(std::vector<int32_t>& ids) = 0;
     virtual ErrCode GetUnlockedOsAccountLocalIds(std::vector<int32_t>& ids) = 0;
     virtual ErrCode QueryOsAccountConstraintSourceTypes(const int32_t id,
