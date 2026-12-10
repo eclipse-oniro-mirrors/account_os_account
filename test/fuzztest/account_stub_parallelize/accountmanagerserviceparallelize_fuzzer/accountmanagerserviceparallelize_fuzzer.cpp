@@ -23,27 +23,25 @@
 #include <fuzzer/FuzzedDataProvider.h>
 
 #define private public
-#define protected public
 #include "account_mgr_service.h"
 #include "ohos_account_manager.h"
 #undef private
-#undef protected
 #include "account_info.h"
 #include "account_log_wrapper.h"
 #include "distributed_account_event_service.h"
-#include "ipc_skeleton.h"
 #include "nativetoken_kit.h"
 #include "accesstoken_kit.h"
 #include "token_setproc.h"
 
 using namespace OHOS;
 using namespace OHOS::AccountSA;
+using namespace OHOS::Security::AccessToken;
 
 namespace {
 constexpr size_t MAX_STRING_LEN = 64;
 constexpr int32_t MAX_TEST_ID = 10738;
 
-sptr<AccountMgrService> g_service = nullptr;
+AccountMgrService* g_service = nullptr;
 
 OhosAccountInfo GenerateOhosAccountInfo(FuzzedDataProvider &fdp)
 {
@@ -336,10 +334,34 @@ void Test(FuzzedDataProvider &fdp)
     func(fdp);
 }
 
+void NativeTokenGet()
+{
+    uint64_t tokenId;
+    const char *perms[] = {
+        "ohos.permission.MANAGE_LOCAL_ACCOUNTS",
+        "ohos.permission.GET_LOCAL_ACCOUNT_IDENTIFIERS",
+        "ohos.permission.GET_LOCAL_ACCOUNTS",
+        "ohos.permission.INTERACT_ACROSS_LOCAL_ACCOUNTS",
+    };
+    NativeTokenInfoParams infoInstance = {
+        .dcapsNum = 0,
+        .permsNum = 4,
+        .aclsNum = 0,
+        .perms = perms,
+        .acls = nullptr,
+        .aplStr = "system_core",
+    };
+    infoInstance.processName = "AccountManagerServiceParallelize";
+    tokenId = GetAccessTokenId(&infoInstance);
+    SetSelfTokenID(tokenId);
+    AccessTokenKit::ReloadNativeTokenInfo();
+}
+
 extern "C" int LLVMFuzzerInitialize(int *argc, char ***argv)
 {
+    NativeTokenGet();
     OhosAccountManager::GetInstance().OnInitialize();
-    g_service = new AccountMgrService();
+    g_service = &AccountMgrService::GetInstance();
     g_service->state_ = ServiceRunningState::STATE_RUNNING;
     return 0;
 }
