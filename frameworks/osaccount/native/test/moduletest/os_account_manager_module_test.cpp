@@ -1279,54 +1279,7 @@ HWTEST_F(OsAccountManagerModuleTest, OsAccountManagerModuleTest062, TestSize.Lev
  * @tc.require: issueI4JBFI
  */
 #ifdef ENABLE_MULTIPLE_OS_ACCOUNTS
-HWTEST_F(OsAccountManagerModuleTest, OsAccountManagerModuleTest063, TestSize.Level1)
-{
-    char udid[Constants::DEVICE_UUID_LENGTH] = {0};
-    int ret = GetDevUdid(udid, Constants::DEVICE_UUID_LENGTH);
-    ASSERT_EQ(ret, 0);
 
-    // create a new account
-    OsAccountInfo osAccountInfoOne;
-    EXPECT_NE(CreateOsAccountForTest("", OsAccountType::GUEST, osAccountInfoOne), ERR_OK);
-
-    // get created account info
-    OsAccountInfo osAccountInfo;
-    ret = OsAccountManager::GetOsAccountFromDatabase("", osAccountInfoOne.GetLocalId(), osAccountInfo);
-    EXPECT_NE(ret, ERR_OK);
-    EXPECT_NE(RemoveOsAccountForTest(osAccountInfoOne.GetLocalId()), ERR_OK);
-}
-
-/**
- * @tc.name: OsAccountManagerModuleTest065
- * @tc.desc: Test get os account info from database
- * @tc.type: FUNC
- * @tc.require: issueI4JBFI
- */
-HWTEST_F(OsAccountManagerModuleTest, OsAccountManagerModuleTest065, TestSize.Level1)
-{
-    char udid[Constants::DEVICE_UUID_LENGTH] = {0};
-    int ret = GetDevUdid(udid, Constants::DEVICE_UUID_LENGTH);
-    ASSERT_EQ(ret, 0);
-    std::string storeID = std::string(udid);
-
-    // create a new os account
-    OsAccountInfo osAccountInfoOne;
-    EXPECT_NE(CreateOsAccountForTest("", OsAccountType::GUEST, osAccountInfoOne), ERR_OK);
-
-    // get created account info
-    OsAccountInfo osAccountInfo;
-    ret = OsAccountManager::GetOsAccountFromDatabase(storeID, osAccountInfoOne.GetLocalId(), osAccountInfo);
-    EXPECT_NE(ret, ERR_OK);
-
-    // remove the new os account
-    ret = RemoveOsAccountForTest(osAccountInfoOne.GetLocalId());
-    EXPECT_NE(ret, ERR_OK);
-
-    // cannot find the account in database
-    OsAccountInfo osAccountInfoAfterRm;
-    ret = OsAccountManager::GetOsAccountFromDatabase(storeID, osAccountInfoOne.GetLocalId(), osAccountInfoAfterRm);
-    EXPECT_NE(ret, ERR_OK);
-}
 #endif // ENABLE_MULTIPLE_OS_ACCOUNTS
 #endif // defined(HAS_KV_STORE_PART) && defined(DISTRIBUTED_FEATURE_ENABLED)
 
@@ -1703,131 +1656,6 @@ HWTEST_F(OsAccountManagerModuleTest, OsAccountManagerModuleTest079, TestSize.Lev
     EXPECT_EQ(isVerified, false);
 }
 
-#if defined(HAS_KV_STORE_PART) && defined(DISTRIBUTED_FEATURE_ENABLED)
-/**
- * @tc.name: OsAccountManagerModuleTest080
- * @tc.desc: Test GetCreatedOsAccountNumFromDatabase.
- * @tc.type: FUNC
- * @tc.require: issueI4JBFI
- */
-HWTEST_F(OsAccountManagerModuleTest, OsAccountManagerModuleTest080, TestSize.Level1)
-{
-    int createdOsAccountNum = -1;
-    #ifdef BUNDLE_ADAPTER_MOCK
-    EXPECT_NE(OsAccountManager::GetCreatedOsAccountNumFromDatabase("", createdOsAccountNum), ERR_OK);
-    #else // BUNDLE_ADAPTER_MOCK
-    EXPECT_EQ(OsAccountManager::GetCreatedOsAccountNumFromDatabase("", createdOsAccountNum), ERR_OK);
-    EXPECT_NE(createdOsAccountNum, -1);
-    #endif
-}
-
-/**
- * @tc.name: OsAccountManagerModuleTest081
- * @tc.desc: Test GetCreatedOsAccountNumFromDatabase.
- * @tc.type: FUNC
- * @tc.require: issueI4JBFI
- */
-HWTEST_F(OsAccountManagerModuleTest, OsAccountManagerModuleTest081, TestSize.Level1)
-{
-    int createdOsAccountNum = -1;
-    EXPECT_NE(OsAccountManager::GetCreatedOsAccountNumFromDatabase("ERROR_STORE_ID", createdOsAccountNum), ERR_OK);
-}
-
-/**
- * @tc.name: OsAccountManagerModuleTest082
- * @tc.desc: Test GetSerialNumberFromDatabase.
- * @tc.type: FUNC
- * @tc.require: issueI4JBFI
- */
-HWTEST_F(OsAccountManagerModuleTest, OsAccountManagerModuleTest082, TestSize.Level1)
-{
-    int64_t serialNumber = -1;
-    #ifdef BUNDLE_ADAPTER_MOCK
-    EXPECT_NE(OsAccountManager::GetSerialNumberFromDatabase("", serialNumber), ERR_OK);
-    #else // BUNDLE_ADAPTER_MOCK
-    EXPECT_EQ(OsAccountManager::GetSerialNumberFromDatabase("", serialNumber), ERR_OK);
-    EXPECT_NE(serialNumber, -1);
-    #endif
-}
-
-/**
- * @tc.name: OsAccountManagerModuleTest083
- * @tc.desc: Test GetSerialNumberFromDatabase.
- * @tc.type: FUNC
- * @tc.require: issueI4JBFI
- */
-HWTEST_F(OsAccountManagerModuleTest, OsAccountManagerModuleTest083, TestSize.Level1)
-{
-    int64_t serialNumber = -1;
-    EXPECT_NE(OsAccountManager::GetSerialNumberFromDatabase("ERROR_STORE_ID", serialNumber), ERR_OK);
-}
-
-/**
- * @tc.name: OsAccountManagerModuleTest084
- * @tc.desc: Test GetMaxAllowCreateIdFromDatabase.
- * @tc.type: FUNC
- * @tc.require: issueI4JBFI
- */
-#ifdef ENABLE_MULTIPLE_OS_ACCOUNTS
-HWTEST_F(OsAccountManagerModuleTest, OsAccountManagerModuleTest084, TestSize.Level1)
-{
-    int maxAllowCreateId = -1;
-    #ifdef BUNDLE_ADAPTER_MOCK
-    EXPECT_NE(OsAccountManager::GetMaxAllowCreateIdFromDatabase("", maxAllowCreateId), ERR_OK);
-    #else // BUNDLE_ADAPTER_MOCK
-    EXPECT_EQ(OsAccountManager::GetMaxAllowCreateIdFromDatabase("", maxAllowCreateId), ERR_OK);
-    EXPECT_NE(maxAllowCreateId, -1);
-    #endif
-}
-
-/**
- * @tc.name: OsAccountManagerModuleTest085
- * @tc.desc: Test GetMaxAllowCreateIdFromDatabase.
- * @tc.type: FUNC
- * @tc.require: issueI4JBFI
- */
-HWTEST_F(OsAccountManagerModuleTest, OsAccountManagerModuleTest085, TestSize.Level1)
-{
-    int maxAllowCreateId = -1;
-    EXPECT_NE(OsAccountManager::GetMaxAllowCreateIdFromDatabase("ERROR_STORE_ID", maxAllowCreateId), ERR_OK);
-}
-#endif // ENABLE_MULTIPLE_OS_ACCOUNTS
-
-/**
- * @tc.name: OsAccountManagerModuleTest086
- * @tc.desc: Test GetOsAccountListFromDatabase.
- * @tc.type: FUNC
- * @tc.require: issueI4JBFI
- */
-HWTEST_F(OsAccountManagerModuleTest, OsAccountManagerModuleTest086, TestSize.Level1)
-{
-    std::vector<OsAccountInfo> osAccountList;
-    #ifdef BUNDLE_ADAPTER_MOCK
-    EXPECT_NE(OsAccountManager::GetOsAccountListFromDatabase("", osAccountList), ERR_OK);
-    #else // BUNDLE_ADAPTER_MOCK
-    EXPECT_EQ(OsAccountManager::GetOsAccountListFromDatabase("", osAccountList), ERR_OK);
-    EXPECT_NE(osAccountList.size(), 0);
-    #endif
-}
-
-/**
- * @tc.name: OsAccountManagerModuleTest087
- * @tc.desc: Test GetOsAccountListFromDatabase.
- * @tc.type: FUNC
- * @tc.require: issueI4JBFI
- */
-HWTEST_F(OsAccountManagerModuleTest, OsAccountManagerModuleTest087, TestSize.Level1)
-{
-    std::vector<OsAccountInfo> osAccountList;
-    #ifdef BUNDLE_ADAPTER_MOCK
-    EXPECT_NE(OsAccountManager::GetOsAccountListFromDatabase("ERROR_STORE_ID", osAccountList), ERR_OK);
-    #else // BUNDLE_ADAPTER_MOCK
-    EXPECT_EQ(OsAccountManager::GetOsAccountListFromDatabase("ERROR_STORE_ID", osAccountList), ERR_OK);
-    EXPECT_EQ(osAccountList.size(), 0);
-    #endif
-}
-#endif // defined(HAS_KV_STORE_PART) && defined(DISTRIBUTED_FEATURE_ENABLED)
-
 /**
  * @tc.name: OsAccountManagerModuleTest088
  * @tc.desc: Test ActivateOsAccount.
@@ -2004,21 +1832,6 @@ HWTEST_F(OsAccountManagerModuleTest, OsAccountManagerModuleTest098, TestSize.Lev
 }
 
 #if defined(HAS_KV_STORE_PART) && defined(DISTRIBUTED_FEATURE_ENABLED)
-/**
- * @tc.name: OsAccountManagerModuleTest099
- * @tc.desc: test GetOsAccountFromDatabase normal branch.
- * @tc.type: FUNC
- * @tc.require:
- */
-HWTEST_F(OsAccountManagerModuleTest, OsAccountManagerModuleTest099, TestSize.Level1)
-{
-    OsAccountInfo osAccountInfo;
-#ifdef BUNDLE_ADAPTER_MOCK
-    EXPECT_NE(ERR_OK, OsAccountManager::GetOsAccountFromDatabase("", MAIN_ACCOUNT_ID, osAccountInfo));
-#else // BUNDLE_ADAPTER_MOCK
-    EXPECT_EQ(ERR_OK, OsAccountManager::GetOsAccountFromDatabase("", MAIN_ACCOUNT_ID, osAccountInfo));
-#endif
-}
 #endif // defined(HAS_KV_STORE_PART) && defined(DISTRIBUTED_FEATURE_ENABLED)
 
 /**
@@ -3481,67 +3294,7 @@ HWTEST_F(OsAccountManagerModuleTest, QueryDistributedVirtualDeviceId001, TestSiz
 #endif
 
 #ifdef BUNDLE_ADAPTER_MOCK
-/**
- * @tc.name: GetCreatedOsAccountNumFromDatabaseMockTest001
- * @tc.desc: Test GetCreatedOsAccountNumFromDatabase.
- * @tc.type: FUNC
- * @tc.require:
- */
-HWTEST_F(OsAccountManagerModuleTest, GetCreatedOsAccountNumFromDatabaseMockTest001, TestSize.Level1)
-{
-    int createdOsAccountNum;
-    EXPECT_NE(OsAccountManager::GetCreatedOsAccountNumFromDatabase("", createdOsAccountNum), ERR_OK);
-}
 
-/**
- * @tc.name: GetSerialNumberFromDatabaseMockTest001
- * @tc.desc: Test GetSerialNumberFromDatabase.
- * @tc.type: FUNC
- * @tc.require:
- */
-HWTEST_F(OsAccountManagerModuleTest, GetSerialNumberFromDatabaseMockTest001, TestSize.Level1)
-{
-    int64_t serialNumber;
-    EXPECT_NE(ERR_OK, OsAccountManager::GetSerialNumberFromDatabase("", serialNumber));
-}
-
-/**
- * @tc.name: GetMaxAllowCreateIdFromDatabaseMockTest001
- * @tc.desc: Test GetMaxAllowCreateIdFromDatabase.
- * @tc.type: FUNC
- * @tc.require:
- */
-HWTEST_F(OsAccountManagerModuleTest, GetMaxAllowCreateIdFromDatabaseMockTest001, TestSize.Level1)
-{
-    int id;
-    EXPECT_NE(ERR_OK, OsAccountManager::GetMaxAllowCreateIdFromDatabase("", id));
-}
-
-/**
- * @tc.name: GetOsAccountFromDatabaseMockTest001
- * @tc.desc: Test GetOsAccountFromDatabase.
- * @tc.type: FUNC
- * @tc.require:
- */
-HWTEST_F(OsAccountManagerModuleTest, GetOsAccountFromDatabaseMockTest001, TestSize.Level1)
-{
-    OsAccountInfo osAccountInfo;
-    EXPECT_NE(ERR_OK, OsAccountManager::GetOsAccountFromDatabase("", MAIN_ACCOUNT_ID, osAccountInfo));
-    EXPECT_EQ(OsAccountManager::GetOsAccountFromDatabase("", -1, osAccountInfo),
-        ERR_ACCOUNT_COMMON_ACCOUNT_NOT_EXIST_ERROR);
-}
-
-/**
- * @tc.name: GetOsAccountListFromDatabaseMockTest001
- * @tc.desc: Test GetOsAccountListFromDatabase.
- * @tc.type: FUNC
- * @tc.require:
- */
-HWTEST_F(OsAccountManagerModuleTest, GetOsAccountListFromDatabaseMockTest001, TestSize.Level1)
-{
-    std::vector<OsAccountInfo> osAccountList;
-    EXPECT_NE(ERR_OK, OsAccountManager::GetOsAccountListFromDatabase("", osAccountList));
-}
 #endif
 
 /**

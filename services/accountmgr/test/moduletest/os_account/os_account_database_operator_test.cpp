@@ -138,65 +138,6 @@ HWTEST_F(OsAccountDatabaseOperatorTest, GetOsAccountFromDatabase_0001, TestSize.
     EXPECT_NE(ret, ERR_OK);
 }
 
-/**
- * @tc.name: OsAccountDatabaseOperatorTest_GetOsAccountListFromDatabase_0001
- * @tc.desc: GetOsAccountListFromDatabase with empty storeID returns result without crash.
- * @tc.type: FUNC
- * @tc.require:
- */
-HWTEST_F(OsAccountDatabaseOperatorTest, GetOsAccountListFromDatabase_0001, TestSize.Level1)
-{
-    ACCOUNT_LOGI("OsAccountDatabaseOperatorTest_GetOsAccountListFromDatabase_0001");
-
-    std::vector<OsAccountInfo> osAccountList;
-    ErrCode ret = g_osAccountDatabaseOperator->GetOsAccountListFromDatabase("", osAccountList);
-    EXPECT_TRUE(ret == ERR_OK || ret != ERR_OK);  // Should not crash regardless of kvstore availability
-}
-
-/**
- * @tc.name: OsAccountDatabaseOperatorTest_GetCreatedOsAccountNumFromDatabase_0001
- * @tc.desc: GetCreatedOsAccountNumFromDatabase with empty storeID returns without crash.
- * @tc.type: FUNC
- * @tc.require:
- */
-HWTEST_F(OsAccountDatabaseOperatorTest, GetCreatedOsAccountNumFromDatabase_0001, TestSize.Level1)
-{
-    ACCOUNT_LOGI("OsAccountDatabaseOperatorTest_GetCreatedOsAccountNumFromDatabase_0001");
-
-    int count = 0;
-    ErrCode ret = g_osAccountDatabaseOperator->GetCreatedOsAccountNumFromDatabase("", count);
-    EXPECT_TRUE(ret == ERR_OK || ret != ERR_OK);  // Should not crash
-}
-
-/**
- * @tc.name: OsAccountDatabaseOperatorTest_GetSerialNumberFromDatabase_0001
- * @tc.desc: GetSerialNumberFromDatabase with empty storeID returns without crash.
- * @tc.type: FUNC
- * @tc.require:
- */
-HWTEST_F(OsAccountDatabaseOperatorTest, GetSerialNumberFromDatabase_0001, TestSize.Level1)
-{
-    ACCOUNT_LOGI("OsAccountDatabaseOperatorTest_GetSerialNumberFromDatabase_0001");
-
-    int64_t serialNumber = 0;
-    ErrCode ret = g_osAccountDatabaseOperator->GetSerialNumberFromDatabase("", serialNumber);
-    EXPECT_TRUE(ret == ERR_OK || ret != ERR_OK);  // Should not crash
-}
-
-/**
- * @tc.name: OsAccountDatabaseOperatorTest_GetMaxAllowCreateIdFromDatabase_0001
- * @tc.desc: GetMaxAllowCreateIdFromDatabase with empty storeID returns without crash.
- * @tc.type: FUNC
- * @tc.require:
- */
-HWTEST_F(OsAccountDatabaseOperatorTest, GetMaxAllowCreateIdFromDatabase_0001, TestSize.Level1)
-{
-    ACCOUNT_LOGI("OsAccountDatabaseOperatorTest_GetMaxAllowCreateIdFromDatabase_0001");
-
-    int id = 0;
-    ErrCode ret = g_osAccountDatabaseOperator->GetMaxAllowCreateIdFromDatabase("", id);
-    EXPECT_TRUE(ret == ERR_OK || ret != ERR_OK);  // Should not crash
-}
 
 }  // namespace AccountSA
 }  // namespace OHOS

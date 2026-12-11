@@ -533,49 +533,6 @@ public:
     static ErrCode SetOsAccountIsVerified(const int id, const bool isVerified);
 
     /**
-     * @brief Gets the number of the created OS account from database.
-     * @param storeID - Indicates the store ID.
-     * @param id - Indicates the number of the created OS account.
-     * @return error code, see account_error_no.h
-     */
-    static ErrCode GetCreatedOsAccountNumFromDatabase(const std::string& storeID, int &createdOsAccountNum);
-
-    /**
-     * @brief Get serial number from database.
-     * @param storeID - Indicates the store ID.
-     * @param serialNumber - Indicates the serial number.
-     * @return error code, see account_error_no.h
-     */
-    static ErrCode GetSerialNumberFromDatabase(const std::string& storeID, int64_t &serialNumber);
-
-    /**
-     * @brief Gets the max ID of the OS account to be created.
-     * @param storeID - Indicates the store ID.
-     * @param id - Indicates the max ID of the OS account to be created.
-     * @return error code, see account_error_no.h
-     */
-    static ErrCode GetMaxAllowCreateIdFromDatabase(const std::string& storeID, int &id);
-
-    /**
-     * @brief Sets the specified OS account from database.
-     * @selinux The caller needs to configure selinux permissions: allow Caller_SA_Name accountmgr:fd {use}.
-     * @param storeID - Indicates the store ID.
-     * @param id - Indicates the local ID of the specified OS account.
-     * @param osAccountInfo - Indicates the OS account information.
-     * @return error code, see account_error_no.h
-     */
-    static ErrCode GetOsAccountFromDatabase(const std::string& storeID, const int id, OsAccountInfo &osAccountInfo);
-
-    /**
-     * @brief Get a list of OS accounts from database.
-     * @selinux The caller needs to configure selinux permissions: allow Caller_SA_Name accountmgr:fd {use}.
-     * @param storeID - Indicates the store ID.
-     * @param osAccountList - Indicates a list of OS accounts.
-     * @return error code, see account_error_no.h
-     */
-    static ErrCode GetOsAccountListFromDatabase(const std::string& storeID, std::vector<OsAccountInfo> &osAccountList);
-
-    /**
      * @brief Gets the local IDs of all activated OS accounts.
      * @param ids - Indicates the local IDs of all activated OS accounts.
      * @return error code, see account_error_no.h

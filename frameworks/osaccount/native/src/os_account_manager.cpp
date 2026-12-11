@@ -304,35 +304,6 @@ ErrCode OsAccountManager::SetOsAccountIsVerified(const int id, const bool isVeri
     return OsAccount::GetInstance().SetOsAccountIsVerified(id, isVerified);
 }
 
-ErrCode OsAccountManager::GetCreatedOsAccountNumFromDatabase(const std::string& storeID, int &createdOsAccountNum)
-{
-    return OsAccount::GetInstance().GetCreatedOsAccountNumFromDatabase(
-        storeID, createdOsAccountNum);
-}
-
-ErrCode OsAccountManager::GetSerialNumberFromDatabase(const std::string& storeID, int64_t &serialNumber)
-{
-    return OsAccount::GetInstance().GetSerialNumberFromDatabase(storeID, serialNumber);
-}
-
-ErrCode OsAccountManager::GetMaxAllowCreateIdFromDatabase(const std::string& storeID, int &id)
-{
-    return OsAccount::GetInstance().GetMaxAllowCreateIdFromDatabase(storeID, id);
-}
-
-ErrCode OsAccountManager::GetOsAccountFromDatabase(const std::string& storeID,
-                                                   const int id,
-                                                   OsAccountInfo &osAccountInfo)
-{
-    return OsAccount::GetInstance().GetOsAccountFromDatabase(storeID, id, osAccountInfo);
-}
-
-ErrCode OsAccountManager::GetOsAccountListFromDatabase(const std::string& storeID,
-                                                       std::vector<OsAccountInfo> &osAccountList)
-{
-    return OsAccount::GetInstance().GetOsAccountListFromDatabase(storeID, osAccountList);
-}
-
 ErrCode OsAccountManager::QueryActiveOsAccountIds(std::vector<int32_t>& ids)
 {
     return OsAccount::GetInstance().QueryActiveOsAccountIds(ids);

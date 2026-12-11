@@ -958,69 +958,6 @@ sptr<IOsAccount> OsAccount::GetOsAccountProxy()
     return proxy_;
 }
 
-ErrCode OsAccount::GetCreatedOsAccountNumFromDatabase(const std::string& storeID, int &createdOsAccountNum)
-{
-    auto proxy = GetOsAccountProxy();
-    if (proxy == nullptr) {
-        return ERR_ACCOUNT_COMMON_GET_PROXY;
-    }
-    auto errCode = proxy->GetCreatedOsAccountNumFromDatabase(storeID, createdOsAccountNum);
-    return ConvertToAccountErrCode(errCode);
-}
-
-ErrCode OsAccount::GetSerialNumberFromDatabase(const std::string& storeID, int64_t &serialNumber)
-{
-    auto proxy = GetOsAccountProxy();
-    if (proxy == nullptr) {
-        return ERR_ACCOUNT_COMMON_GET_PROXY;
-    }
-    auto errCode = proxy->GetSerialNumberFromDatabase(storeID, serialNumber);
-    return ConvertToAccountErrCode(errCode);
-}
-
-ErrCode OsAccount::GetMaxAllowCreateIdFromDatabase(const std::string& storeID, int &id)
-{
-    auto proxy = GetOsAccountProxy();
-    if (proxy == nullptr) {
-        return ERR_ACCOUNT_COMMON_GET_PROXY;
-    }
-    auto errCode = proxy->GetMaxAllowCreateIdFromDatabase(storeID, id);
-    return ConvertToAccountErrCode(errCode);
-}
-
-ErrCode OsAccount::GetOsAccountFromDatabase(const std::string& storeID, const int id, OsAccountInfo &osAccountInfo)
-{
-    ErrCode result = CheckLocalId(id);
-    if (result != ERR_OK) {
-        return result;
-    }
-    auto proxy = GetOsAccountProxy();
-    if (proxy == nullptr) {
-        return ERR_ACCOUNT_COMMON_GET_PROXY;
-    }
-    StringRawData stringRawData;
-    auto errCode = proxy->GetOsAccountFromDatabase(storeID, id, stringRawData);
-    if (errCode == ERR_OK && !ReadOsAccountInfo(stringRawData, osAccountInfo)) {
-        ACCOUNT_LOGE("Read osAccountInfo failed, please check osAccountInfo");
-        return ERR_ACCOUNT_COMMON_READ_PARCEL_ERROR;
-    }
-    return ConvertToAccountErrCode(errCode);
-}
-
-ErrCode OsAccount::GetOsAccountListFromDatabase(const std::string& storeID, std::vector<OsAccountInfo> &osAccountList)
-{
-    auto proxy = GetOsAccountProxy();
-    if (proxy == nullptr) {
-        return ERR_ACCOUNT_COMMON_GET_PROXY;
-    }
-    StringRawData stringRawData;
-    auto errCode = proxy->GetOsAccountListFromDatabase(storeID, stringRawData);
-    if (errCode == ERR_OK) {
-        ReadOsAccountInfoVector(stringRawData, osAccountList);
-    }
-    return ConvertToAccountErrCode(errCode);
-}
-
 ErrCode OsAccount::QueryActiveOsAccountIds(std::vector<int32_t>& ids)
 {
     auto proxy = GetOsAccountProxy();

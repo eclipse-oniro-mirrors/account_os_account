@@ -70,15 +70,8 @@ public:
     void Init() {}
     ErrCode IsOsAccountExists(const int id, bool &isExists) { return ERR_OK; }
     ErrCode IsAllowedCreateAdmin(bool &isAllowedCreateAdmin) { return ERR_OK; }
-    ErrCode GetCreatedOsAccountNumFromDatabase(const std::string& storeID,
-        int &createdOsAccountNum) { return ERR_OK; }
-    ErrCode GetSerialNumberFromDatabase(const std::string& storeID,
-        int64_t &serialNumber) { return ERR_OK; }
-    ErrCode GetMaxAllowCreateIdFromDatabase(const std::string& storeID, int &id) { return ERR_OK; }
     ErrCode GetOsAccountFromDatabase(const std::string& storeID,
         const int id, OsAccountInfo &osAccountInfo) { return ERR_OK; }
-    ErrCode GetOsAccountListFromDatabase(const std::string& storeID,
-        std::vector<OsAccountInfo> &osAccountList) { return ERR_OK; }
     ErrCode IsFromBaseOAConstraintsList(const int32_t id, const std::string constraint, bool &isExits)
     {
         return ERR_OK;

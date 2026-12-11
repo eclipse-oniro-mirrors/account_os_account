@@ -121,19 +121,6 @@ public:
     ErrCode DumpState(int32_t id, std::vector<std::string> &state) override;
     ErrCode DumpOsAccountInfo(std::vector<std::string> &state);
 
-    ErrCode GetCreatedOsAccountNumFromDatabase(const std::string& storeID,
-        int &createdOsAccountNum) override;
-    ErrCode GetSerialNumberFromDatabase(const std::string& storeID,
-        int64_t &serialNumber) override;
-    ErrCode GetMaxAllowCreateIdFromDatabase(const std::string& storeID, int &id) override;
-    ErrCode GetOsAccountFromDatabase(const std::string& storeID,
-        const int id, OsAccountInfo &osAccountInfo);
-    ErrCode GetOsAccountFromDatabase(const std::string& storeID,
-        int32_t id, StringRawData& stringRawData) override;
-    ErrCode GetOsAccountListFromDatabase(const std::string& storeID,
-        std::vector<OsAccountInfo> &osAccountList);
-    ErrCode GetOsAccountListFromDatabase(const std::string& storeID,
-        StringRawData& osAccountInfos) override;
     ErrCode QueryActiveOsAccountIds(std::vector<int32_t>& ids) override;
     ErrCode GetUnlockedOsAccountLocalIds(std::vector<int32_t>& ids) override;
     ErrCode QueryOsAccountConstraintSourceTypes(int32_t id,

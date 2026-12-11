@@ -54,43 +54,6 @@ bool OsAccountDatabaseOperator::InnerInit()
     return true;
 }
 
-ErrCode OsAccountDatabaseOperator::GetOsAccountListFromDatabase(const std::string& storeID,
-                                                                std::vector<OsAccountInfo> &osAccountList)
-{
-    osAccountList.clear();
-    if (!InnerInit()) {
-        ACCOUNT_LOGE("InnerInit failed!");
-        return ERR_ACCOUNT_COMMON_NOT_INIT_ERROR;
-    }
-
-    std::map<std::string, std::shared_ptr<IAccountInfo>> osAccountMapInfos;
-    ErrCode errCode = ERR_OK;
-    if (storeID.empty()) {
-        errCode = accountDataStorage_->LoadAllData(osAccountMapInfos);
-    } else {
-        std::shared_ptr<AccountDataStorage> storagePtr = std::make_shared<OsAccountDataStorage>(
-            APP_ID, storeID, Constants::SYNC_OS_ACCOUNT_DATABASE);
-        if (storagePtr == nullptr) {
-            ACCOUNT_LOGE("StoragePtr is still nullptr, storeID %{public}s.", storeID.c_str());
-            return ERR_ACCOUNT_COMMON_INSUFFICIENT_MEMORY_ERROR;
-        }
-        errCode = storagePtr->LoadAllData(osAccountMapInfos);
-    }
-
-    if (errCode != ERR_OK) {
-        ACCOUNT_LOGE("LoadAllData failed! storeID %{public}s.", storeID.c_str());
-        return errCode;
-    }
-
-    for (auto it = osAccountMapInfos.begin(); it != osAccountMapInfos.end(); it++) {
-        OsAccountInfo curOsInfo = *(std::static_pointer_cast<OsAccountInfo>(it->second));
-        if (curOsInfo.GetLocalId() >= Constants::START_USER_ID) {
-            osAccountList.push_back(curOsInfo);
-        }
-    }
-    return ERR_OK;
-}
-
 void OsAccountDatabaseOperator::InsertOsAccountIntoDataBase(const OsAccountInfo &osAccountInfo)
 {
     if (!InnerInit()) {
@@ -165,19 +128,6 @@ ErrCode OsAccountDatabaseOperator::GetOsAccountFromDatabase(const std::string& s
     return storagePtr->GetAccountInfoById(std::to_string(id), osAccountInfo);
 }
 
-ErrCode OsAccountDatabaseOperator::GetCreatedOsAccountNumFromDatabase(
-    const std::string& storeID, int &createdOsAccountNum)
-{
-    CJsonUnique accountListJson = nullptr;
-    ErrCode ret = GetAccountListFromStoreID(storeID, accountListJson);
-    if (ret != ERR_OK) {
-        ACCOUNT_LOGE("Get account list from database failed, storeID %{public}s.", storeID.c_str());
-        return ret;
-    };
-    GetDataByType<int>(accountListJson, Constants::COUNT_ACCOUNT_NUM, createdOsAccountNum);
-    return ERR_OK;
-}
-
 void OsAccountDatabaseOperator::UpdateOsAccountIDListInDatabase(const CJsonUnique &accountListJson)
 {
     if (!InnerInit()) {
@@ -190,34 +140,6 @@ void OsAccountDatabaseOperator::UpdateOsAccountIDListInDatabase(const CJsonUniqu
         ACCOUNT_LOGE("Update os account id list to database failed! errCode %{public}d.", errCode);
         return;
     }
-}
-
-ErrCode OsAccountDatabaseOperator::GetSerialNumberFromDatabase(
-    const std::string& storeID, int64_t &serialNumber)
-{
-    CJsonUnique accountListJson = nullptr;
-    ErrCode ret = GetAccountListFromStoreID(storeID, accountListJson);
-    if (ret != ERR_OK) {
-        ACCOUNT_LOGE("Get serial number from database failed! err %{public}d, storeID %{public}s.",
-            ret, storeID.c_str());
-        return ret;
-    }
-    GetDataByType<int64_t>(accountListJson, Constants::SERIAL_NUMBER_NUM, serialNumber);
-    return ERR_OK;
-}
-
-ErrCode OsAccountDatabaseOperator::GetMaxAllowCreateIdFromDatabase(const std::string& storeID, int &id)
-{
-    CJsonUnique accountListJson = nullptr;
-    ErrCode ret = GetAccountListFromStoreID(storeID, accountListJson);
-    if (ret != ERR_OK) {
-        ACCOUNT_LOGE("Get max allow created id from database failed. err %{public}d, storeID %{public}s.",
-            ret, storeID.c_str());
-        return ret;
-    }
-    GetDataByType<int>(accountListJson, Constants::MAX_ALLOW_CREATE_ACCOUNT_ID, id);
-
-    return ERR_OK;
 }
 
 ErrCode OsAccountDatabaseOperator::GetAccountListFromStoreID(

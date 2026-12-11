@@ -34,109 +34,103 @@ sequenceable OsAccountInfo..OHOS.AccountSA.RemoveOsAccountOptions;
 option_stub_hooks on;
 
 interface OHOS.AccountSA.IOsAccount {
-    void CreateOsAccount(
+    [ipccode 1] void CreateOsAccount(
         [in] String name, [in] int typeValue, [out] StringRawData stringRawData);
-    void CreateOsAccount([in] String localName, [in] String shortName,
+    [ipccode 2] void CreateOsAccount([in] String localName, [in] String shortName,
         [in] int typeValue, [out] StringRawData stringRawData,
         [in] CreateOsAccountOptions createOsAccountOptions);
-    void CreateOsAccount([in] String localName, [in] String shortName,
+    [ipccode 3] void CreateOsAccount([in] String localName, [in] String shortName,
         [in] int typeValue, [out] StringRawData stringRawData);
-    void CreateOsAccountWithFullInfo([in] OsAccountInfo osAccountInfo,
+    [ipccode 4] void CreateOsAccountWithFullInfo([in] OsAccountInfo osAccountInfo,
         [in] CreateOsAccountOptions createOsAccountOptions);
-    void CreateOsAccountWithFullInfo([in] OsAccountInfo osAccountInfo);
-    void UpdateOsAccountWithFullInfo([in] OsAccountInfo osAccountInfo);
-    void CreateOsAccountForDomain([in] int typeValue, [in] DomainAccountInfo domainInfo,
+    [ipccode 5] void CreateOsAccountWithFullInfo([in] OsAccountInfo osAccountInfo);
+    [ipccode 6] void UpdateOsAccountWithFullInfo([in] OsAccountInfo osAccountInfo);
+    [ipccode 7] void CreateOsAccountForDomain([in] int typeValue, [in] DomainAccountInfo domainInfo,
         [in] IDomainAccountCallback domainAccountCallback,
         [in] CreateOsAccountForDomainOptions createOsAccountForDomainOptions);
-    void CreateOsAccountForDomain([in] int typeValue, [in] DomainAccountInfo domainInfo,
+    [ipccode 8] void CreateOsAccountForDomain([in] int typeValue, [in] DomainAccountInfo domainInfo,
         [in] IDomainAccountCallback domainAccountCallback);
-    void RemoveOsAccount([in] int id);
-    void IsOsAccountExists([in] int id, [out] boolean isOsAccountExists);
-    void IsOsAccountActived([in] int id, [out] boolean isOsAccountActived);
-    void IsOsAccountConstraintEnable(
+    [ipccode 9] void RemoveOsAccount([in] int id);
+    [ipccode 10] void IsOsAccountExists([in] int id, [out] boolean isOsAccountExists);
+    [ipccode 11] void IsOsAccountActived([in] int id, [out] boolean isOsAccountActived);
+    [ipccode 12] void IsOsAccountConstraintEnable(
         [in] int id, [in] String constraint, [out] boolean isConstraintEnable);
-    void CheckOsAccountConstraintEnabled(
+    [ipccode 13] void CheckOsAccountConstraintEnabled(
         [in] int id, [in] String constraint, [out] boolean isEnabled);
-    void IsOsAccountVerified([in] int id, [out] boolean isVerified);
-    void IsOsAccountDeactivating([in] int id, [out] boolean isDeactivating);
-    void GetCreatedOsAccountsCount([out] unsigned int osAccountsCount);
-    [customMsgOption flags=MessageOption::TF_IMAGE]void GetOsAccountLocalIdFromProcess([out] int id);
-    void IsMainOsAccount([out] boolean isMainOsAccount);
-    void GetOsAccountLocalIdFromDomain([in] DomainAccountInfo domainInfo, [out] int id);
-    void QueryMaxOsAccountNumber([out] unsigned int maxOsAccountNumber);
-    void QueryMaxLoggedInOsAccountNumber([out] unsigned int maxNum);
-    void GetOsAccountAllConstraints([in] int id, [out] String[] constraints);
-    void QueryAllCreatedOsAccounts([out] StringRawData osAccountInfos);
-    void QueryCurrentOsAccount([out] StringRawData stringRawData);
-    void QueryOsAccountById([in] int id, [out] StringRawData stringRawData);
-    void GetOsAccountTypeFromProcess([out] int typeValue);
-    void GetOsAccountType([in] int id, [out] int typeValue);
-    void GetOsAccountProfilePhoto([in] int id, [out] StringRawData stringRawData);
-    void IsMultiOsAccountEnable([out] boolean isMultiOsAccountEnable);
-    void SetOsAccountName([in] int id, [in] String localName);
-    void SetOsAccountConstraints(
+    [ipccode 14] void IsOsAccountVerified([in] int id, [out] boolean isVerified);
+    [ipccode 15] void IsOsAccountDeactivating([in] int id, [out] boolean isDeactivating);
+    [ipccode 16] void GetCreatedOsAccountsCount([out] unsigned int osAccountsCount);
+    [ipccode 17, customMsgOption flags=MessageOption::TF_IMAGE] void GetOsAccountLocalIdFromProcess([out] int id);
+    [ipccode 18] void IsMainOsAccount([out] boolean isMainOsAccount);
+    [ipccode 19] void GetOsAccountLocalIdFromDomain([in] DomainAccountInfo domainInfo, [out] int id);
+    [ipccode 20] void QueryMaxOsAccountNumber([out] unsigned int maxOsAccountNumber);
+    [ipccode 21] void QueryMaxLoggedInOsAccountNumber([out] unsigned int maxNum);
+    [ipccode 22] void GetOsAccountAllConstraints([in] int id, [out] String[] constraints);
+    [ipccode 23] void QueryAllCreatedOsAccounts([out] StringRawData osAccountInfos);
+    [ipccode 24] void QueryCurrentOsAccount([out] StringRawData stringRawData);
+    [ipccode 25] void QueryOsAccountById([in] int id, [out] StringRawData stringRawData);
+    [ipccode 26] void GetOsAccountTypeFromProcess([out] int typeValue);
+    [ipccode 27] void GetOsAccountType([in] int id, [out] int typeValue);
+    [ipccode 28] void GetOsAccountProfilePhoto([in] int id, [out] StringRawData stringRawData);
+    [ipccode 29] void IsMultiOsAccountEnable([out] boolean isMultiOsAccountEnable);
+    [ipccode 30] void SetOsAccountName([in] int id, [in] String localName);
+    [ipccode 31] void SetOsAccountConstraints(
         [in] int id, [in] String[] constraints, [in] boolean enable);
-    void SetOsAccountProfilePhoto([in] int id, [in] StringRawData stringRawData);
-    void ActivateOsAccount([in] int id);
-    void DeactivateOsAccount([in] int id);
-    void DeactivateAllOsAccounts();
-    void StartOsAccount([in] int id);
-    void GetOsAccountLocalIdBySerialNumber([in] long serialNumber, [out] int id);
-    void GetSerialNumberByOsAccountLocalId([in] int id, [out] long serialNumber);
-    void SubscribeOsAccount(
+    [ipccode 32] void SetOsAccountProfilePhoto([in] int id, [in] StringRawData stringRawData);
+    [ipccode 33] void ActivateOsAccount([in] int id);
+    [ipccode 34] void DeactivateOsAccount([in] int id);
+    [ipccode 35] void DeactivateAllOsAccounts();
+    [ipccode 36] void StartOsAccount([in] int id);
+    [ipccode 37] void GetOsAccountLocalIdBySerialNumber([in] long serialNumber, [out] int id);
+    [ipccode 38] void GetSerialNumberByOsAccountLocalId([in] int id, [out] long serialNumber);
+    [ipccode 39] void SubscribeOsAccount(
         [in] OsAccountSubscribeInfo subscribeInfo, [in] IRemoteObject eventListener);
-    void UnsubscribeOsAccount([in] IRemoteObject eventListener);
-    int GetOsAccountSwitchMod();
-    void IsCurrentOsAccountVerified([out] boolean isVerified);
-    void IsOsAccountCompleted([in] int id, [out] boolean isOsAccountCompleted);
-    void SetCurrentOsAccountIsVerified([in] boolean isVerified);
-    void SetOsAccountIsVerified([in] int id, [in] boolean isVerified);
-    void DumpState([in] int id, [out] String[] state);
-    void GetOsAccountDomainInfo([in] int localId, [out] DomainAccountInfo domainInfo);
+    [ipccode 40] void UnsubscribeOsAccount([in] IRemoteObject eventListener);
+    [ipccode 41] int GetOsAccountSwitchMod();
+    [ipccode 42] void IsCurrentOsAccountVerified([out] boolean isVerified);
+    [ipccode 43] void IsOsAccountCompleted([in] int id, [out] boolean isOsAccountCompleted);
+    [ipccode 44] void SetCurrentOsAccountIsVerified([in] boolean isVerified);
+    [ipccode 45] void SetOsAccountIsVerified([in] int id, [in] boolean isVerified);
+    [ipccode 46] void DumpState([in] int id, [out] String[] state);
+    [ipccode 47] void GetOsAccountDomainInfo([in] int localId, [out] DomainAccountInfo domainInfo);
 
-    void GetCreatedOsAccountNumFromDatabase([in] String storeID,
-        [out] int createdOsAccountNum);
-    void GetSerialNumberFromDatabase([in] String storeID, [out] long serialNumber);
-    void GetMaxAllowCreateIdFromDatabase([in] String storeID, [out] int id);
-    void GetOsAccountFromDatabase([in] String storeID, [in] int id,
-        [out] StringRawData stringRawData);
-    void GetOsAccountListFromDatabase([in] String storeID,
-        [out] StringRawData osAccountInfos);
-    [customMsgOption flags=MessageOption::TF_IMAGE]void QueryActiveOsAccountIds([out] int[] ids);
-    void GetUnlockedOsAccountLocalIds([out] int[] ids);
-    void QueryOsAccountConstraintSourceTypes([in] int id,
+    // ipccode 48-52 are reserved for the removed storeID-based *FromDatabase
+    // queries (logically offline); the gap keeps legacy command codes stable.
+    [ipccode 53, customMsgOption flags=MessageOption::TF_IMAGE] void QueryActiveOsAccountIds([out] int[] ids);
+    [ipccode 54] void GetUnlockedOsAccountLocalIds([out] int[] ids);
+    [ipccode 55] void QueryOsAccountConstraintSourceTypes([in] int id,
         [in] String constraint, [out] ConstraintSourceTypeInfo[] constraintSourceTypeInfos);
-    void SetGlobalOsAccountConstraints([in] String[] constraints,
+    [ipccode 56] void SetGlobalOsAccountConstraints([in] String[] constraints,
         [in] boolean enable, [in] int enforcerId, [in] boolean isDeviceOwner);
-    void SetSpecificOsAccountConstraints([in] String[] constraints,
+    [ipccode 57] void SetSpecificOsAccountConstraints([in] String[] constraints,
         [in] boolean enable, [in] int targetId, [in] int enforcerId, [in] boolean isDeviceOwner);
 
-    void SetDefaultActivatedOsAccount([in] int id);
-    void GetDefaultActivatedOsAccount([out] int id);
-    void GetOsAccountShortName([out] String shortName);
-    void GetOsAccountName([out] String name);
-    void GetOsAccountNameById([in] int id, [out] String name);
-    void GetOsAccountShortNameById([in] int id, [out] String shortName);
-    void IsOsAccountForeground([in] int localId, [in] unsigned long displayId, [out] boolean isForeground);
-    void GetForegroundOsAccountLocalId([in] unsigned long displayId, [out] int localId);
-    void GetForegroundOsAccounts([out] ForegroundOsAccount[] accounts);
-    void GetBackgroundOsAccountLocalIds([out] int[] localIds);
-    void SetOsAccountToBeRemoved([in] int localId, [in] boolean toBeRemoved);
-    [macrodef SUPPORT_LOCK_OS_ACCOUNT] void PublishOsAccountLockEvent([in] int localId, [in] boolean isLocking);
-    [macrodef SUPPORT_LOCK_OS_ACCOUNT] void LockOsAccount([in] int localId);
-    void SubscribeOsAccountConstraints([in] OsAccountConstraintSubscribeInfo subscribeInfo,
+    [ipccode 58] void SetDefaultActivatedOsAccount([in] int id);
+    [ipccode 59] void GetDefaultActivatedOsAccount([out] int id);
+    [ipccode 60] void GetOsAccountShortName([out] String shortName);
+    [ipccode 61] void GetOsAccountName([out] String name);
+    [ipccode 62] void GetOsAccountNameById([in] int id, [out] String name);
+    [ipccode 63] void GetOsAccountShortNameById([in] int id, [out] String shortName);
+    [ipccode 64] void IsOsAccountForeground([in] int localId, [in] unsigned long displayId, [out] boolean isForeground);
+    [ipccode 65] void GetForegroundOsAccountLocalId([in] unsigned long displayId, [out] int localId);
+    [ipccode 66] void GetForegroundOsAccounts([out] ForegroundOsAccount[] accounts);
+    [ipccode 67] void GetBackgroundOsAccountLocalIds([out] int[] localIds);
+    [ipccode 68] void SetOsAccountToBeRemoved([in] int localId, [in] boolean toBeRemoved);
+    [ipccode 69, macrodef SUPPORT_LOCK_OS_ACCOUNT] void PublishOsAccountLockEvent([in] int localId, [in] boolean isLocking);
+    [ipccode 70, macrodef SUPPORT_LOCK_OS_ACCOUNT] void LockOsAccount([in] int localId);
+    [ipccode 71] void SubscribeOsAccountConstraints([in] OsAccountConstraintSubscribeInfo subscribeInfo,
         [in] IRemoteObject eventListener);
-    void UnsubscribeOsAccountConstraints([in] OsAccountConstraintSubscribeInfo subscribeInfo,
+    [ipccode 72] void UnsubscribeOsAccountConstraints([in] OsAccountConstraintSubscribeInfo subscribeInfo,
         [in] IRemoteObject eventListener);
-    void BindDomainAccount([in] int localId, [in] DomainAccountInfo domainInfo,
+    [ipccode 73] void BindDomainAccount([in] int localId, [in] DomainAccountInfo domainInfo,
         [in] IDomainAccountCallback domainAccountCallback);
-    void ActivateOsAccount([in] int id, [in] unsigned long displayId);
-    void SetDefaultActivatedOsAccount([in] unsigned long displayId, [in] int id);
-    void GetDefaultActivatedOsAccount([in] unsigned long displayId, [out] int id);
-    void GetForegroundOsAccountLocalId([out] int localId);
-    void GetForegroundOsAccountDisplayId([in] int localId, [out] unsigned long displayId);
-    void RemoveOsAccount([in] int id, [in] RemoveOsAccountOptions options);
-    void SetOsAccountType([in] int id, [in] int typeValue, [in] SetOsAccountTypeOptions options);
-    void GetOsAccountLocalIds([out] int[] ids);
-    void GetForegroundOsAccountDisplayIds([in] int localId, [out] unsigned long[] displayIds);
+    [ipccode 74] void ActivateOsAccount([in] int id, [in] unsigned long displayId);
+    [ipccode 75] void SetDefaultActivatedOsAccount([in] unsigned long displayId, [in] int id);
+    [ipccode 76] void GetDefaultActivatedOsAccount([in] unsigned long displayId, [out] int id);
+    [ipccode 77] void GetForegroundOsAccountLocalId([out] int localId);
+    [ipccode 78] void GetForegroundOsAccountDisplayId([in] int localId, [out] unsigned long displayId);
+    [ipccode 79] void RemoveOsAccount([in] int id, [in] RemoveOsAccountOptions options);
+    [ipccode 80] void SetOsAccountType([in] int id, [in] int typeValue, [in] SetOsAccountTypeOptions options);
+    [ipccode 81] void GetOsAccountLocalIds([out] int[] ids);
+    [ipccode 82] void GetForegroundOsAccountDisplayIds([in] int localId, [out] unsigned long[] displayIds);
 }
