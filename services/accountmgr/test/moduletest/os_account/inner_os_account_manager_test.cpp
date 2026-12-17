@@ -1131,6 +1131,9 @@ HWTEST_F(IInnerOsAccountManagerTest, GetForegroundOsAccountDisplayIdsUnknown001,
  */
 HWTEST_F(IInnerOsAccountManagerTest, ResetDefaultActivatedAccount001, TestSize.Level1)
 {
+    auto originalControl = innerMgrService_->osAccountControl_;
+    innerMgrService_->osAccountControl_ = std::make_shared<MockOsAccountControlFileManager>();
+
     const int32_t testLocalId = Constants::START_USER_ID + 70;
     const int32_t absentLocalId = Constants::START_USER_ID + 71;
     // Backup
@@ -1165,6 +1168,7 @@ HWTEST_F(IInnerOsAccountManagerTest, ResetDefaultActivatedAccount001, TestSize.L
     } else {
         innerMgrService_->defaultActivatedIds_.Erase(TEST_DISPLAY_ID_RESET_1);
     }
+    innerMgrService_->osAccountControl_ = originalControl;
 }
 
 #ifdef ENABLE_MULTI_FOREGROUND_OS_ACCOUNTS
