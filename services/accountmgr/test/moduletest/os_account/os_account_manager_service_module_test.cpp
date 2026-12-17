@@ -18,6 +18,7 @@
 #include <limits>
 #include <thread>
 #include <unistd.h>
+#include "account_constants.h"
 #include "account_error_no.h"
 #include "account_log_wrapper.h"
 #include "account_test_common.h"
@@ -66,6 +67,7 @@ const std::vector<std::string> CONSTANTS_VECTOR_TEST {
 };
 const std::string CONSTANT_PRINT = "constraint.print";
 const std::string CONSTANT_WIFI = "constraint.wifi";
+const std::string CONSTANT_SET_TYPE = "constraint.os.account.set.type";
 const std::string CONSTANTS_STRING_WIFI = "constraint.print";
 const std::vector<std::string> INVALID_CONSTRAINT = {
     "invalid_constraint"
@@ -1627,6 +1629,102 @@ HWTEST_F(OsAccountManagerServiceModuleTest, SetOsAccountType001, TestSize.Level1
     EXPECT_EQ(type, static_cast<int32_t>(OsAccountType::GUEST));
 
     EXPECT_EQ(osAccountManagerService_->RemoveOsAccount(osAccountInfoA.GetLocalId()), ERR_OK);
+}
+
+/**
+ * @tc.name: SetOsAccountTypeConstraint001
+ * @tc.desc: Test SetOsAccountType when the constraint is only imposed on the target account.
+ * @tc.type: FUNC
+ * @tc.require:
+ */
+HWTEST_F(OsAccountManagerServiceModuleTest, SetOsAccountTypeConstraint001, TestSize.Level1)
+{
+    OsAccountInfo targetInfo;
+    ASSERT_EQ(osAccountManagerService_->CreateOsAccount("SetTypeCtxTarget001", OsAccountType::NORMAL, targetInfo),
+        ERR_OK);
+    // the constraint is only imposed on the target account; the caller (uid 0 -> admin account 0) is not constrained
+    EXPECT_EQ(osAccountManagerService_->SetSpecificOsAccountConstraints(
+        {CONSTANT_SET_TYPE}, true, targetInfo.GetLocalId(), MAIN_ACCOUNT_ID, false), ERR_OK);
+    bool isConstraintEnable = false;
+    EXPECT_EQ(osAccountManagerService_->IsOsAccountConstraintEnable(
+        targetInfo.GetLocalId(), CONSTANT_SET_TYPE, isConstraintEnable), ERR_OK);
+    EXPECT_TRUE(isConstraintEnable);
+
+    SetOsAccountTypeOptions options;
+    EXPECT_EQ(osAccountManagerService_->SetOsAccountType(
+        targetInfo.GetLocalId(), OsAccountType::GUEST, options), ERR_OK);
+    int32_t type = 0;
+    EXPECT_EQ(osAccountManagerService_->GetOsAccountType(targetInfo.GetLocalId(), type), ERR_OK);
+    EXPECT_EQ(type, static_cast<int32_t>(OsAccountType::GUEST));
+
+    EXPECT_EQ(osAccountManagerService_->SetSpecificOsAccountConstraints(
+        {CONSTANT_SET_TYPE}, false, targetInfo.GetLocalId(), MAIN_ACCOUNT_ID, false), ERR_OK);
+    EXPECT_EQ(osAccountManagerService_->RemoveOsAccount(targetInfo.GetLocalId()), ERR_OK);
+}
+
+/**
+ * @tc.name: SetOsAccountTypeConstraint002
+ * @tc.desc: Test SetOsAccountType when the caller account is constrained but the target account is not.
+ * @tc.type: FUNC
+ * @tc.require:
+ */
+HWTEST_F(OsAccountManagerServiceModuleTest, SetOsAccountTypeConstraint002, TestSize.Level1)
+{
+    OsAccountInfo callerInfo;
+    ASSERT_EQ(osAccountManagerService_->CreateOsAccount("SetTypeCtxCaller002", OsAccountType::NORMAL, callerInfo),
+        ERR_OK);
+    OsAccountInfo targetInfo;
+    ErrCode createTargetRet = osAccountManagerService_->CreateOsAccount(
+        "SetTypeCtxTarget002", OsAccountType::NORMAL, targetInfo);
+    if (createTargetRet != ERR_OK) {
+        (void)osAccountManagerService_->RemoveOsAccount(callerInfo.GetLocalId());
+    }
+    ASSERT_EQ(createTargetRet, ERR_OK);
+    EXPECT_EQ(osAccountManagerService_->SetSpecificOsAccountConstraints(
+        {CONSTANT_SET_TYPE}, true, callerInfo.GetLocalId(), MAIN_ACCOUNT_ID, false), ERR_OK);
+
+    // simulate a caller process of callerInfo: callingUid / UID_TRANSFORM_DIVISOR == callerInfo localId
+    ASSERT_EQ(setuid(callerInfo.GetLocalId() * Constants::UID_TRANSFORM_DIVISOR), 0);
+    SetOsAccountTypeOptions options;
+    ErrCode ret = osAccountManagerService_->SetOsAccountType(
+        targetInfo.GetLocalId(), OsAccountType::GUEST, options);
+    EXPECT_EQ(setuid(ROOT_UID), 0);
+    EXPECT_EQ(ret, ERR_AUTHORIZATION_PRIVILEGE_DENIED);
+
+    int32_t type = 0;
+    EXPECT_EQ(osAccountManagerService_->GetOsAccountType(targetInfo.GetLocalId(), type), ERR_OK);
+    EXPECT_EQ(type, static_cast<int32_t>(OsAccountType::NORMAL));
+
+    EXPECT_EQ(osAccountManagerService_->SetSpecificOsAccountConstraints(
+        {CONSTANT_SET_TYPE}, false, callerInfo.GetLocalId(), MAIN_ACCOUNT_ID, false), ERR_OK);
+    EXPECT_EQ(osAccountManagerService_->RemoveOsAccount(targetInfo.GetLocalId()), ERR_OK);
+    EXPECT_EQ(osAccountManagerService_->RemoveOsAccount(callerInfo.GetLocalId()), ERR_OK);
+}
+
+/**
+ * @tc.name: SetOsAccountTypeConstraint003
+ * @tc.desc: Test SetOsAccountType when the global constraint is enabled.
+ * @tc.type: FUNC
+ * @tc.require:
+ */
+HWTEST_F(OsAccountManagerServiceModuleTest, SetOsAccountTypeConstraint003, TestSize.Level1)
+{
+    OsAccountInfo targetInfo;
+    ASSERT_EQ(osAccountManagerService_->CreateOsAccount("SetTypeCtxTarget003", OsAccountType::NORMAL, targetInfo),
+        ERR_OK);
+    EXPECT_EQ(osAccountManagerService_->SetGlobalOsAccountConstraints(
+        {CONSTANT_SET_TYPE}, true, MAIN_ACCOUNT_ID, false), ERR_OK);
+
+    SetOsAccountTypeOptions options;
+    EXPECT_EQ(osAccountManagerService_->SetOsAccountType(
+        targetInfo.GetLocalId(), OsAccountType::GUEST, options), ERR_AUTHORIZATION_PRIVILEGE_DENIED);
+    int32_t type = 0;
+    EXPECT_EQ(osAccountManagerService_->GetOsAccountType(targetInfo.GetLocalId(), type), ERR_OK);
+    EXPECT_EQ(type, static_cast<int32_t>(OsAccountType::NORMAL));
+
+    EXPECT_EQ(osAccountManagerService_->SetGlobalOsAccountConstraints(
+        {CONSTANT_SET_TYPE}, false, MAIN_ACCOUNT_ID, false), ERR_OK);
+    EXPECT_EQ(osAccountManagerService_->RemoveOsAccount(targetInfo.GetLocalId()), ERR_OK);
 }
 #endif
 
