@@ -69,6 +69,10 @@
         {
             "name":"ohos.privilege.monitor_raw_bluetooth_packets",
             "description":"Privilege for monitoring the raw bluetooth packets"
+        },
+        {
+            "name":"ohos.privilege.local_log_collect",
+            "description":"Collect local log"
         }
     ]
 }
