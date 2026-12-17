@@ -54,6 +54,7 @@ const char CONSTANT_CREATE_DIRECTLY[] = "constraint.os.account.create.directly";
 const char CONSTANT_REMOVE[] = "constraint.os.account.remove";
 const char CONSTANT_ACTIVATE[] = "constraint.os.account.activate";
 const char CONSTANT_SET_ICON[] = "constraint.os.account.set.icon";
+const char CONSTANT_SET_TYPE[] = "constraint.os.account.set.type";
 #ifndef IS_RELEASE_VERSION
 const std::int32_t ROOT_UID = 0;
 #endif
@@ -1139,10 +1140,12 @@ ErrCode OsAccountManagerService::SetOsAccountType(int32_t id, int32_t typeValue,
         return ERR_ACCOUNT_COMMON_PERMISSION_DENIED;
     }
 
+    // constraint is imposed on the caller, not on the target account
+    int callerUserId = IPCSkeleton::GetCallingUid() / UID_TRANSFORM_DIVISOR;
     bool isConstraintEnable = false;
-    innerManager_.IsOsAccountConstraintEnable(id, "constraint.os.account.set.type", isConstraintEnable);
+    innerManager_.IsOsAccountConstraintEnable(callerUserId, CONSTANT_SET_TYPE, isConstraintEnable);
     if (isConstraintEnable) {
-        ACCOUNT_LOGE("SetOsAccountType failed, constraint is enable");
+        ACCOUNT_LOGE("SetOsAccountType failed, constraint is enable, callerId = %{public}d", callerUserId);
         return ERR_AUTHORIZATION_PRIVILEGE_DENIED;
     }
 
