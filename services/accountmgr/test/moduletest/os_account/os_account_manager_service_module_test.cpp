@@ -45,8 +45,6 @@ namespace {
 const std::string STRING_EMPTY = "";
 const std::string STRING_NAME = "name";
 const std::string STRING_TEST_NAME = "test";
-const std::string STORE_ID = "testStoreID";
-const std::string EMPTY_STORE_ID = "";
 #ifdef ENABLE_MULTIPLE_OS_ACCOUNTS
 const OsAccountType INT_TEST_TYPE = OsAccountType::GUEST;
 const gid_t ACCOUNT_GID = 3058;
@@ -1121,10 +1119,6 @@ HWTEST_F(OsAccountManagerServiceModuleTest, OsAccountManagerServiceModuleTest066
     EXPECT_EQ(osAccountManagerService_->GetOsAccountLocalIdFromProcess(id), ERR_OK);
     EXPECT_EQ(isMainOsAccount, id == MAIN_ACCOUNT_ID);
 }
-
-#if defined(HAS_KV_STORE_PART) && defined(DISTRIBUTED_FEATURE_ENABLED)
-
-#endif // defined(HAS_KV_STORE_PART) && defined(DISTRIBUTED_FEATURE_ENABLED)
 
 /**
  * @tc.name: OsAccountManagerServiceModuleTest069

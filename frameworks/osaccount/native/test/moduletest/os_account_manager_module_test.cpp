@@ -1271,18 +1271,6 @@ HWTEST_F(OsAccountManagerModuleTest, OsAccountManagerModuleTest062, TestSize.Lev
     EXPECT_EQ(ret, 0);
 }
 
-#if defined(HAS_KV_STORE_PART) && defined(DISTRIBUTED_FEATURE_ENABLED)
-/**
- * @tc.name: OsAccountManagerModuleTest063
- * @tc.desc: Test get os account info from database
- * @tc.type: FUNC
- * @tc.require: issueI4JBFI
- */
-#ifdef ENABLE_MULTIPLE_OS_ACCOUNTS
-
-#endif // ENABLE_MULTIPLE_OS_ACCOUNTS
-#endif // defined(HAS_KV_STORE_PART) && defined(DISTRIBUTED_FEATURE_ENABLED)
-
 /**
  * @tc.name: OsAccountManagerModuleTest066
  * @tc.desc: Test query active os account ids.
@@ -1830,9 +1818,6 @@ HWTEST_F(OsAccountManagerModuleTest, OsAccountManagerModuleTest098, TestSize.Lev
     EXPECT_EQ(ERR_OSACCOUNT_KIT_NO_SPECIFIED_SUBSCRIBER_HAS_BEEN_REGISTERED,
         OsAccountManager::UnsubscribeOsAccount(subscriber));
 }
-
-#if defined(HAS_KV_STORE_PART) && defined(DISTRIBUTED_FEATURE_ENABLED)
-#endif // defined(HAS_KV_STORE_PART) && defined(DISTRIBUTED_FEATURE_ENABLED)
 
 /**
  * @tc.name: OsAccountManagerModuleTest100
@@ -3291,10 +3276,6 @@ HWTEST_F(OsAccountManagerModuleTest, QueryDistributedVirtualDeviceId001, TestSiz
     ASSERT_TRUE(RecoveryPermission(tokenID));
 }
 #endif // ENABLE_MULTIPLE_OS_ACCOUNTS
-#endif
-
-#ifdef BUNDLE_ADAPTER_MOCK
-
 #endif
 
 /**

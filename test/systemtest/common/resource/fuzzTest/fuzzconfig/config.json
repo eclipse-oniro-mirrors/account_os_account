@@ -55,11 +55,6 @@
         "IsCurrentOsAccountVerified": [],
         "IsOsAccountCompleted": [],
         "SetCurrentOsAccountIsVerified": [],
-        "SetOsAccountIsVerified": [],
-        "GetCreatedOsAccountNumFromDatabase": [],
-        "GetSerialNumberFromDatabase": [],
-        "GetMaxAllowCreateIdFromDatabase": [],
-        "GetOsAccountFromDatabase": [],
-        "GetOsAccountListFromDatabase": []
+        "SetOsAccountIsVerified": []
     }
 }

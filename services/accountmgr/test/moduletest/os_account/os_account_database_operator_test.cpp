@@ -138,6 +138,5 @@ HWTEST_F(OsAccountDatabaseOperatorTest, GetOsAccountFromDatabase_0001, TestSize.
     EXPECT_NE(ret, ERR_OK);
 }
 
-
 }  // namespace AccountSA
 }  // namespace OHOS

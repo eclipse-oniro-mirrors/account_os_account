@@ -42,7 +42,6 @@
         "OHOS::AccountSA::OsAccount::DeactivateAllOsAccounts()";
         "OHOS::AccountSA::OsAccount::DeactivateOsAccount(int)";
         "OHOS::AccountSA::OsAccount::DumpState(int const&, std::__h::vector<std::__h::basic_string<char, std::__h::char_traits<char>, std::__h::allocator<char>>, std::__h::allocator<std::__h::basic_string<char, std::__h::char_traits<char>, std::__h::allocator<char>>>>&)";
-        "OHOS::AccountSA::OsAccount::GetCreatedOsAccountNumFromDatabase(std::__h::basic_string<char, std::__h::char_traits<char>, std::__h::allocator<char>> const&, int&)";
         "OHOS::AccountSA::OsAccount::GetCreatedOsAccountsCount(unsigned int&)";
         "OHOS::AccountSA::OsAccount::GetDefaultActivatedOsAccount(int&)";
         "OHOS::AccountSA::OsAccount::GetDefaultActivatedOsAccount(unsigned long long, int&)";
@@ -55,10 +54,7 @@
         "OHOS::AccountSA::OsAccount::GetForegroundOsAccountLocalId(unsigned long long, int&)";
         "OHOS::AccountSA::OsAccount::GetForegroundOsAccountLocalId(unsigned long, int&)";
         "OHOS::AccountSA::OsAccount::GetInstance()";
-        "OHOS::AccountSA::OsAccount::GetMaxAllowCreateIdFromDatabase(std::__h::basic_string<char, std::__h::char_traits<char>, std::__h::allocator<char>> const&, int&)";
         "OHOS::AccountSA::OsAccount::GetOsAccountAllConstraints(int, std::__h::vector<std::__h::basic_string<char, std::__h::char_traits<char>, std::__h::allocator<char>>, std::__h::allocator<std::__h::basic_string<char, std::__h::char_traits<char>, std::__h::allocator<char>>>>&)";
-        "OHOS::AccountSA::OsAccount::GetOsAccountFromDatabase(std::__h::basic_string<char, std::__h::char_traits<char>, std::__h::allocator<char>> const&, int, OHOS::AccountSA::OsAccountInfo&)";
-        "OHOS::AccountSA::OsAccount::GetOsAccountListFromDatabase(std::__h::basic_string<char, std::__h::char_traits<char>, std::__h::allocator<char>> const&, std::__h::vector<OHOS::AccountSA::OsAccountInfo, std::__h::allocator<OHOS::AccountSA::OsAccountInfo>>&)";
         "OHOS::AccountSA::OsAccount::GetOsAccountLocalIdBySerialNumber(long long, int&)";
         "OHOS::AccountSA::OsAccount::GetOsAccountLocalIdBySerialNumber(long, int&)";
         "OHOS::AccountSA::OsAccount::GetOsAccountLocalIdFromDomain(OHOS::AccountSA::DomainAccountInfo const&, int&)";
@@ -70,8 +66,6 @@
         "OHOS::AccountSA::OsAccount::GetOsAccountTypeFromProcess(OHOS::AccountSA::OsAccountType&)";
         "OHOS::AccountSA::OsAccount::GetSerialNumberByOsAccountLocalId(int const&, long long&)";
         "OHOS::AccountSA::OsAccount::GetSerialNumberByOsAccountLocalId(int const&, long&)";
-        "OHOS::AccountSA::OsAccount::GetSerialNumberFromDatabase(std::__h::basic_string<char, std::__h::char_traits<char>, std::__h::allocator<char>> const&, long long&)";
-        "OHOS::AccountSA::OsAccount::GetSerialNumberFromDatabase(std::__h::basic_string<char, std::__h::char_traits<char>, std::__h::allocator<char>> const&, long&)";
         "OHOS::AccountSA::OsAccount::GetUnlockedOsAccountLocalIds(std::__h::vector<int, std::__h::allocator<int>>&)";
         "OHOS::AccountSA::OsAccount::IsCurrentOsAccountVerified(bool&)";
         "OHOS::AccountSA::OsAccount::IsMainOsAccount(bool&)";
@@ -196,7 +190,6 @@
         "OHOS::AccountSA::OsAccountManager::DeactivateOsAccount(int)";
         "OHOS::AccountSA::OsAccountManager::GetBackgroundOsAccountLocalIds(std::__h::vector<int, std::__h::allocator<int>>&)";
         "OHOS::AccountSA::OsAccountManager::GetBundleIdFromUid(int, int&)";
-        "OHOS::AccountSA::OsAccountManager::GetCreatedOsAccountNumFromDatabase(std::__h::basic_string<char, std::__h::char_traits<char>, std::__h::allocator<char>> const&, int&)";
         "OHOS::AccountSA::OsAccountManager::GetCreatedOsAccountsCount(unsigned int&)";
         "OHOS::AccountSA::OsAccountManager::GetDefaultActivatedOsAccount(int&)";
         "OHOS::AccountSA::OsAccountManager::GetDefaultActivatedOsAccount(unsigned long long, int&)";
@@ -210,11 +203,8 @@
         "OHOS::AccountSA::OsAccountManager::GetForegroundOsAccountLocalId(unsigned long long, int&)";
         "OHOS::AccountSA::OsAccountManager::GetForegroundOsAccountLocalId(unsigned long, int&)";
         "OHOS::AccountSA::OsAccountManager::GetForegroundOsAccounts(std::__h::vector<OHOS::AccountSA::ForegroundOsAccount, std::__h::allocator<OHOS::AccountSA::ForegroundOsAccount>>&)";
-        "OHOS::AccountSA::OsAccountManager::GetMaxAllowCreateIdFromDatabase(std::__h::basic_string<char, std::__h::char_traits<char>, std::__h::allocator<char>> const&, int&)";
         "OHOS::AccountSA::OsAccountManager::GetOsAccountAllConstraints(int, std::__h::vector<std::__h::basic_string<char, std::__h::char_traits<char>, std::__h::allocator<char>>, std::__h::allocator<std::__h::basic_string<char, std::__h::char_traits<char>, std::__h::allocator<char>>>>&)";
         "OHOS::AccountSA::OsAccountManager::GetOsAccountDomainInfo(int, OHOS::AccountSA::DomainAccountInfo&)";
-        "OHOS::AccountSA::OsAccountManager::GetOsAccountFromDatabase(std::__h::basic_string<char, std::__h::char_traits<char>, std::__h::allocator<char>> const&, int, OHOS::AccountSA::OsAccountInfo&)";
-        "OHOS::AccountSA::OsAccountManager::GetOsAccountListFromDatabase(std::__h::basic_string<char, std::__h::char_traits<char>, std::__h::allocator<char>> const&, std::__h::vector<OHOS::AccountSA::OsAccountInfo, std::__h::allocator<OHOS::AccountSA::OsAccountInfo>>&)";
         "OHOS::AccountSA::OsAccountManager::GetOsAccountLocalIdBySerialNumber(long long, int&)";
         "OHOS::AccountSA::OsAccountManager::GetOsAccountLocalIdBySerialNumber(long, int&)";
         "OHOS::AccountSA::OsAccountManager::GetOsAccountLocalIdFromDomain(OHOS::AccountSA::DomainAccountInfo const&, int&)";
@@ -231,8 +221,6 @@
         "OHOS::AccountSA::OsAccountManager::GetOsAccountTypeFromProcess(OHOS::AccountSA::OsAccountType&)";
         "OHOS::AccountSA::OsAccountManager::GetSerialNumberByOsAccountLocalId(int const&, long long&)";
         "OHOS::AccountSA::OsAccountManager::GetSerialNumberByOsAccountLocalId(int const&, long&)";
-        "OHOS::AccountSA::OsAccountManager::GetSerialNumberFromDatabase(std::__h::basic_string<char, std::__h::char_traits<char>, std::__h::allocator<char>> const&, long long&)";
-        "OHOS::AccountSA::OsAccountManager::GetSerialNumberFromDatabase(std::__h::basic_string<char, std::__h::char_traits<char>, std::__h::allocator<char>> const&, long&)";
         "OHOS::AccountSA::OsAccountManager::GetUnlockedOsAccountLocalIds(std::__h::vector<int, std::__h::allocator<int>>&)";
         "OHOS::AccountSA::OsAccountManager::IsCurrentOsAccountVerified(bool&)";
         "OHOS::AccountSA::OsAccountManager::IsMainOsAccount(bool&)";
