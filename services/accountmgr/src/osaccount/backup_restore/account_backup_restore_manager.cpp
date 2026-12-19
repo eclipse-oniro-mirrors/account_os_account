@@ -281,7 +281,7 @@ int32_t AccountBackupRestoreMgr::OnRestore(MessageParcel &data, MessageParcel &r
     UniqueFd fd(data.ReadFileDescriptor());
     if (fd < 0) {
         ACCOUNT_LOGE("OnRestore: ReadFileDescriptor failed");
-        ReportOsAccountOperationFail(0, Constants::OPERATION_BACKUP,
+        ReportOsAccountOperationFail(0, Constants::OPERATION_RESTORE,
             ERR_ACCOUNT_COMMON_READ_PARCEL_ERROR, "OnRestore read fd failed");
         reply.WriteString(SetBackupReplyCode(ERR_JS_INVALID_PARAMETER));
         return ERR_JS_INVALID_PARAMETER;
@@ -289,14 +289,14 @@ int32_t AccountBackupRestoreMgr::OnRestore(MessageParcel &data, MessageParcel &r
     std::string localIdJson = data.ReadString();
     if (localIdJson.empty()) {
         ACCOUNT_LOGE("OnRestore: ReadString localIdJson failed");
-        ReportOsAccountOperationFail(0, Constants::OPERATION_BACKUP,
+        ReportOsAccountOperationFail(0, Constants::OPERATION_RESTORE,
             ERR_ACCOUNT_COMMON_READ_PARCEL_ERROR, "OnRestore read localIdJson failed");
         reply.WriteString(SetBackupReplyCode(ERR_JS_INVALID_PARAMETER));
         return ERR_JS_INVALID_PARAMETER;
     }
     int32_t localId = 0;
     if (ParseLocalIdJson(localIdJson, localId) != ERR_OK) {
-        ReportOsAccountOperationFail(localId, Constants::OPERATION_BACKUP,
+        ReportOsAccountOperationFail(localId, Constants::OPERATION_RESTORE,
             ERR_ACCOUNT_COMMON_READ_PARCEL_ERROR, "OnRestore parse localIdJson failed");
         reply.WriteString(SetBackupReplyCode(ERR_JS_INVALID_PARAMETER));
         return ERR_JS_INVALID_PARAMETER;
