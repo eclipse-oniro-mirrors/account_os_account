@@ -1216,7 +1216,11 @@ int32_t AccountMgrService::CheckUserIdValid(int32_t userId)
         return ERR_OSACCOUNT_SERVICE_MANAGER_ID_ERROR;
     }
     bool isOsAccountExist = false;
-    IInnerOsAccountManager::GetInstance().IsOsAccountExists(userId, isOsAccountExist);
+    ErrCode errCode = IInnerOsAccountManager::GetInstance().IsOsAccountExists(userId, isOsAccountExist);
+    if (errCode != ERR_OK) {
+        ACCOUNT_LOGE("IsOsAccountExists failed, ret=%{public}d, userId=%{public}d", errCode, userId);
+        return errCode;
+    }
     if (!isOsAccountExist) {
         ACCOUNT_LOGE("os account is not exist");
         return ERR_ACCOUNT_COMMON_ACCOUNT_NOT_EXIST_ERROR;

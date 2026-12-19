@@ -1159,7 +1159,11 @@ ErrCode InnerAuthorizationManager::AcquireAdminAuthorization(int32_t accountId,
         return ERR_ACCOUNT_COMMON_INVALID_PARAMETER;
     }
     bool isExists = false;
-    IInnerOsAccountManager::GetInstance().IsOsAccountExists(accountId, isExists);
+    ErrCode errCode = IInnerOsAccountManager::GetInstance().IsOsAccountExists(accountId, isExists);
+    if (errCode != ERR_OK) {
+        ACCOUNT_LOGE("IsOsAccountExists failed, ret=%{public}d, accountId=%{public}d", errCode, accountId);
+        return errCode;
+    }
     if (!isExists) {
         return ERR_ACCOUNT_COMMON_ACCOUNT_NOT_EXIST_ERROR;
     }

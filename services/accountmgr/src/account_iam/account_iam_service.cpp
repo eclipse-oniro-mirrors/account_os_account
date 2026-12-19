@@ -77,7 +77,11 @@ static int32_t NormalizeAccountId(int32_t &accountId)
         }
     } else {
         bool isOsAccountExits = false;
-        IInnerOsAccountManager::GetInstance().IsOsAccountExists(accountId, isOsAccountExits);
+        ErrCode errCode = IInnerOsAccountManager::GetInstance().IsOsAccountExists(accountId, isOsAccountExits);
+        if (errCode != ERR_OK) {
+            ACCOUNT_LOGE("IsOsAccountExists failed, ret=%{public}d, accountId=%{public}d", errCode, accountId);
+            return errCode;
+        }
         if (!isOsAccountExits) {
             ACCOUNT_LOGE("Account does not exist");
             return ERR_ACCOUNT_COMMON_ACCOUNT_NOT_EXIST_ERROR;
