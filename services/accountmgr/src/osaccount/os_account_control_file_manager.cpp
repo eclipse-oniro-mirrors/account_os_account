@@ -1927,13 +1927,17 @@ ErrCode OsAccountControlFileManager::IsOsAccountExists(const int id, bool &isExi
     isExists = false;
     std::string path = Constants::USER_INFO_BASE + Constants::PATH_SEPARATOR + std::to_string(id) +
                        Constants::PATH_SEPARATOR + Constants::USER_INFO_FILE_NAME;
-    // check exist
-    if (!accountFileOperator_->IsExistFile(path)) {
+    ErrCode existErr = accountFileOperator_->CheckFileExistence(path);
+    if (existErr == ERR_OK) {
+        isExists = true;
+        return ERR_OK;
+    }
+    if (existErr == ERR_ACCOUNT_COMMON_FILE_NOT_EXIST) {
         ACCOUNT_LOGI("IsOsAccountExists path %{public}s does not exist!", path.c_str());
         return ERR_OK;
     }
-    isExists = true;
-    return ERR_OK;
+    ACCOUNT_LOGE("IsOsAccountExists path %{public}s not accessible, err=%{public}d.", path.c_str(), existErr);
+    return existErr;
 }
 
 ErrCode OsAccountControlFileManager::GetPhotoById(const int id, std::string &photo)

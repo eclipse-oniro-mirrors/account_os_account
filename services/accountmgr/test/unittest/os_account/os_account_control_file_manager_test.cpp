@@ -1291,5 +1291,47 @@ HWTEST_F(OsAccountControlFileManagerUnitTest, TryUpdatePosixFileByAccountInfo004
     g_controlManager->UpdateOsAccount(osAccountInfo);
     g_controlManager->DelOsAccount(id);
 }
+
+/**
+ * @tc.name: IsOsAccountExists_Directory_001
+ * @tc.desc: IsOsAccountExists returns FILE_OTHER_ERROR when account_info.json is a directory,
+ *           instead of folding the type exception into "not exist" (ERR_OK + false).
+ * @tc.type: FUNC
+ * @tc.require:
+ */
+HWTEST_F(OsAccountControlFileManagerUnitTest, IsOsAccountExists_Directory_001, TestSize.Level2)
+{
+    int32_t id = 0;
+    ASSERT_EQ(g_controlManager->GetAllowCreateId(id), ERR_OK);
+    std::string accountDir = Constants::USER_INFO_BASE + Constants::PATH_SEPARATOR + std::to_string(id);
+    std::string accountFilePath = accountDir + Constants::PATH_SEPARATOR + Constants::USER_INFO_FILE_NAME;
+    g_controlManager->accountFileOperator_->DeleteDirOrFile(accountDir);
+    ASSERT_EQ(mkdir(accountDir.c_str(), S_IRWXU), 0);
+    ASSERT_EQ(mkdir(accountFilePath.c_str(), S_IRWXU), 0);
+    bool isExists = true;
+    EXPECT_EQ(g_controlManager->IsOsAccountExists(id, isExists), ERR_ACCOUNT_COMMON_FILE_OTHER_ERROR);
+    EXPECT_FALSE(isExists);
+    g_controlManager->accountFileOperator_->DeleteDirOrFile(accountDir);
+}
+
+/**
+ * @tc.name: IsOsAccountExists_ParentNotDir_001
+ * @tc.desc: IsOsAccountExists returns FILE_OTHER_ERROR on persistent ENOTDIR when the account
+ *           directory is a regular file, instead of treating it as "not exist".
+ * @tc.type: FUNC
+ * @tc.require:
+ */
+HWTEST_F(OsAccountControlFileManagerUnitTest, IsOsAccountExists_ParentNotDir_001, TestSize.Level2)
+{
+    int32_t id = 0;
+    ASSERT_EQ(g_controlManager->GetAllowCreateId(id), ERR_OK);
+    std::string blockerPath = Constants::USER_INFO_BASE + Constants::PATH_SEPARATOR + std::to_string(id);
+    g_controlManager->accountFileOperator_->DeleteDirOrFile(blockerPath);
+    ASSERT_EQ(g_controlManager->accountFileOperator_->InputFileByPathAndContent(blockerPath, "blocker"), ERR_OK);
+    bool isExists = true;
+    EXPECT_EQ(g_controlManager->IsOsAccountExists(id, isExists), ERR_ACCOUNT_COMMON_FILE_OTHER_ERROR);
+    EXPECT_FALSE(isExists);
+    g_controlManager->accountFileOperator_->DeleteDirOrFile(blockerPath);
+}
 }  // namespace AccountSA
 }  // namespace OHOS

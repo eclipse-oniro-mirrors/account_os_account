@@ -1899,8 +1899,8 @@ bool IInnerOsAccountManager::Init(const std::set<int32_t> &initAccounts)
 ErrCode IInnerOsAccountManager::IsOsAccountExists(const int id, bool &isOsAccountExits)
 {
     isOsAccountExits = false;
-    osAccountControl_->IsOsAccountExists(id, isOsAccountExits);
-    return ERR_OK;
+    // Propagate the file-state result so callers can tell "not exist" from IO/type errors.
+    return osAccountControl_->IsOsAccountExists(id, isOsAccountExits);
 }
 
 ErrCode IInnerOsAccountManager::IsOsAccountActived(const int id, bool &isOsAccountActived)
