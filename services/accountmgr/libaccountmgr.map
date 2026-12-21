@@ -249,12 +249,7 @@
         "OHOS::AccountSA::OsAccountConstraintSubscribeManager::UnsubscribeOsAccountConstraints(std::__h::set<std::__h::basic_string<char, std::__h::char_traits<char>, std::__h::allocator<char>>, std::__h::less<std::__h::basic_string<char, std::__h::char_traits<char>, std::__h::allocator<char>>>, std::__h::allocator<std::__h::basic_string<char, std::__h::char_traits<char>, std::__h::allocator<char>>>> const&, OHOS::sptr<OHOS::IRemoteObject> const&)";
         "OHOS::AccountSA::OsAccountDataStorage::OsAccountDataStorage(std::__h::basic_string<char, std::__h::char_traits<char>, std::__h::allocator<char>> const&, std::__h::basic_string<char, std::__h::char_traits<char>, std::__h::allocator<char>> const&, bool const&)";
         "OHOS::AccountSA::OsAccountDatabaseOperator::DelOsAccountFromDatabase(int)";
-        "OHOS::AccountSA::OsAccountDatabaseOperator::GetCreatedOsAccountNumFromDatabase(std::__h::basic_string<char, std::__h::char_traits<char>, std::__h::allocator<char>> const&, int&)";
-        "OHOS::AccountSA::OsAccountDatabaseOperator::GetMaxAllowCreateIdFromDatabase(std::__h::basic_string<char, std::__h::char_traits<char>, std::__h::allocator<char>> const&, int&)";
         "OHOS::AccountSA::OsAccountDatabaseOperator::GetOsAccountFromDatabase(std::__h::basic_string<char, std::__h::char_traits<char>, std::__h::allocator<char>> const&, int, OHOS::AccountSA::OsAccountInfo&)";
-        "OHOS::AccountSA::OsAccountDatabaseOperator::GetOsAccountListFromDatabase(std::__h::basic_string<char, std::__h::char_traits<char>, std::__h::allocator<char>> const&, std::__h::vector<OHOS::AccountSA::OsAccountInfo, std::__h::allocator<OHOS::AccountSA::OsAccountInfo>>&)";
-        "OHOS::AccountSA::OsAccountDatabaseOperator::GetSerialNumberFromDatabase(std::__h::basic_string<char, std::__h::char_traits<char>, std::__h::allocator<char>> const&, long long&)";
-        "OHOS::AccountSA::OsAccountDatabaseOperator::GetSerialNumberFromDatabase(std::__h::basic_string<char, std::__h::char_traits<char>, std::__h::allocator<char>> const&, long&)";
         "OHOS::AccountSA::OsAccountDatabaseOperator::InsertOsAccountIntoDataBase(OHOS::AccountSA::OsAccountInfo const&)";
         "OHOS::AccountSA::OsAccountDatabaseOperator::OsAccountDatabaseOperator()";
         "OHOS::AccountSA::OsAccountEventProxy::OnAccountsChanged(int)";

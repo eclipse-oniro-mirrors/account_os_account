@@ -101,9 +101,6 @@ public:
     static void TearDownTestCase(void);
     void SetUp();
     void TearDown();
-
-public:
-    std::string storeID_ = "os_account_info";
 };
 
 void OsAccountControlFileManagerUnitTest::SetUpTestCase(void)
@@ -423,10 +420,6 @@ HWTEST_F(OsAccountControlFileManagerUnitTest, OsAccountControlFileManagerTest019
     EXPECT_EQ(g_controlManager->SetPhotoById(id, STRING_ERR_PHOTO), ERR_OK);
     g_controlManager->DelOsAccount(id);
 }
-
-#if defined(HAS_KV_STORE_PART) && defined(DISTRIBUTED_FEATURE_ENABLED)
-
-#endif // defined(HAS_KV_STORE_PART) && defined(DISTRIBUTED_FEATURE_ENABLED)
 
 /**
  * @tc.name: OsAccountControlFileManagerTest022
