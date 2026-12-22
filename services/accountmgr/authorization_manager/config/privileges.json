@@ -71,7 +71,7 @@
             "description":"Privilege for monitoring the raw bluetooth packets"
         },
         {
-            "name":"ohos.privilege.collect_diagnostic_log",
+            "name":"ohos.privilege.collect_diagnostic_logs",
             "description":"Collect diagnostic logs"
         }
     ]
