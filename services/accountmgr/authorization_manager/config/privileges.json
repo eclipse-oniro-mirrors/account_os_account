@@ -72,7 +72,7 @@
         },
         {
             "name":"ohos.privilege.collect_diagnostic_log",
-            "description":"Collect diagnostic log"
+            "description":"Collect diagnostic logs"
         }
     ]
 }
