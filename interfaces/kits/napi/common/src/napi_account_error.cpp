@@ -98,6 +98,16 @@ void AccountNapiThrow(napi_env env, int32_t jsErrCode, const std::string &jsErrM
     }
 }
 
+void AccountNapiThrow(napi_env env, const std::string &funcName, int32_t jsErrCode,
+    const std::string &jsErrMsg, bool throwErr)
+{
+    ACCOUNT_LOGE("%{public}s failed, errorCode:%{public}d, errorMessage:%{public}s.",
+        funcName.c_str(), jsErrCode, jsErrMsg.c_str());
+    if (throwErr) {
+        napi_throw(env, GenerateBusinessError(env, jsErrCode, jsErrMsg));
+    }
+}
+
 void AccountIAMNapiThrow(napi_env env, int32_t jsErrCode, bool throwErr)
 {
     if (throwErr) {

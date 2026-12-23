@@ -16,6 +16,7 @@
 #include "napi_authorization_callback_base.h"
 #include <thread>
 #include "napi_authorization_manager.h"
+#include "account_error_no.h"
 #include "account_log_wrapper.h"
 #include "napi_account_error.h"
 #include "napi_base_context.h"
@@ -221,6 +222,9 @@ ErrCode NapiBatchAuthorizationResultCallback::OnBatchResult(int32_t resultCode,
         napi_handle_scope scope = nullptr;
         napi_open_handle_scope(env, &scope);
         if (resultCode != ERR_OK) {
+            ACCOUNT_LOGE("OnBatchResult failed, errorCode:%{public}d, errorMessage:%{public}s.",
+                AuthorizationPublicConvertToJsErrCode(resultCode),
+                ConvertToJsErrMsg(AuthorizationPublicConvertToJsErrCode(resultCode)).c_str());
             napi_value errObj = GenerateAuthorizationPublicBusinessError(env, resultCode);
             napi_reject_deferred(env, deferred, errObj);
         } else {
@@ -236,10 +240,16 @@ ErrCode NapiBatchAuthorizationResultCallback::OnBatchResult(int32_t resultCode,
                 }
             }
             if (allServiceBusy) {
+                ACCOUNT_LOGE("OnBatchResult failed, errorCode:%{public}d, errorMessage:%{public}s.",
+                    ERR_JS_AUTHORIZATION_SERVICE_BUSY,
+                    ConvertToJsErrMsg(ERR_JS_AUTHORIZATION_SERVICE_BUSY).c_str());
                 napi_value errObj = GenerateAuthorizationPublicBusinessError(env,
                     ERR_JS_AUTHORIZATION_SERVICE_BUSY);
                 napi_reject_deferred(env, deferred, errObj);
             } else if (allInteractionNotAllowed) {
+                ACCOUNT_LOGE("OnBatchResult failed, errorCode:%{public}d, errorMessage:%{public}s.",
+                    ERR_JS_AUTHORIZATION_INTERACTION_NOT_ALLOWED,
+                    ConvertToJsErrMsg(ERR_JS_AUTHORIZATION_INTERACTION_NOT_ALLOWED).c_str());
                 napi_value errObj = GenerateAuthorizationPublicBusinessError(env,
                     ERR_JS_AUTHORIZATION_INTERACTION_NOT_ALLOWED);
                 napi_reject_deferred(env, deferred, errObj);
