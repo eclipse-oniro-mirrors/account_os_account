@@ -32,6 +32,8 @@ napi_value GenerateBusinessError(napi_env env, int32_t nativeErrCode, bool throw
 void GenerateBusinessError(const int32_t nativeErrCode, int32_t &jsErrCode, std::string &errMsg);
 void AccountNapiThrow(napi_env env, int32_t jsErrCode, const std::string &jsErrMsg, bool throwErr = true);
 void AccountNapiThrow(napi_env env, int32_t nativeErrCode, bool throwErr = true);
+void AccountNapiThrow(napi_env env, const std::string &funcName, int32_t jsErrCode,
+    const std::string &jsErrMsg, bool throwErr = true);
 void AccountIAMNapiThrow(napi_env env, int32_t jsErrCode, bool throwErr);
 
 std::string GetNapiValueTypeName(napi_env env, napi_value value);

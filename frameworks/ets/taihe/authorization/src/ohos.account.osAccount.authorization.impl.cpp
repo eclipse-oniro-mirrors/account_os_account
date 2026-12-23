@@ -57,6 +57,13 @@ void SetAuthorizationBusinessError(int32_t nativeErrCode)
     taihe::set_business_error(jsErrCode, errMsg.c_str());
 }
 
+void AccountTaiheThrow(const std::string &funcName, int32_t errCode, const std::string &errMsg)
+{
+    ACCOUNT_LOGE("%{public}s failed, errorCode:%{public}d, errorMessage:%{public}s.",
+        funcName.c_str(), errCode, errMsg.c_str());
+    taihe::set_business_error(errCode, errMsg.c_str());
+}
+
 static ohos::account::osAccount::authorization::AuthorizationResult InitializeAuthorizationResult()
 {
     return ohos::account::osAccount::authorization::AuthorizationResult{
@@ -119,10 +126,9 @@ static BatchAuthResultMap WaitForBatchAuthorizationResult(
     callback->cv_.wait(lock, [callback] { return callback->onResultCalled_; });
 
     if (callback->errCode_ != ERR_OK) {
-        ACCOUNT_LOGE("AcquireBatchAuthorization failed with errCode: %{public}d", callback->errCode_);
-        int32_t jsErrCode = OHOS::AuthorizationPublicConvertToJsErrCode(callback->errCode_);
-        std::string errMsg = OHOS::ConvertToJsErrMsg(jsErrCode);
-        taihe::set_business_error(jsErrCode, errMsg.c_str());
+        AccountTaiheThrow("WaitForBatchAuthorizationResult",
+            OHOS::AuthorizationPublicConvertToJsErrCode(callback->errCode_),
+            OHOS::ConvertToJsErrMsg(OHOS::AuthorizationPublicConvertToJsErrCode(callback->errCode_)));
         return BatchAuthResultMap();
     }
     return callback->BuildTaiheResult();
@@ -177,13 +183,13 @@ public:
             privilegeStrs.push_back(privileges[i].get_value());
         }
         if (privilegeStrs.empty()) {
-            std::string errMsg = ConvertToJsErrMsg(ERR_JS_INVALID_PARAMETER);
-            taihe::set_business_error(ERR_JS_INVALID_PARAMETER, errMsg.c_str());
+            AccountTaiheThrow("AcquireBatchAuthorizationPromise", ERR_JS_INVALID_PARAMETER,
+                ConvertToJsErrMsg(ERR_JS_INVALID_PARAMETER));
             return BatchAuthResultMap();
         }
         if (privilegeStrs.size() > OHOS::AccountSA::MAX_BATCH_PRIVILEGE_COUNT) {
-            std::string errMsg = ConvertToJsErrMsg(ERR_JS_INVALID_PARAMETER);
-            taihe::set_business_error(ERR_JS_INVALID_PARAMETER, errMsg.c_str());
+            AccountTaiheThrow("AcquireBatchAuthorizationPromise", ERR_JS_INVALID_PARAMETER,
+                ConvertToJsErrMsg(ERR_JS_INVALID_PARAMETER));
             return BatchAuthResultMap();
         }
 
@@ -198,9 +204,8 @@ public:
             if (authContext->IsUIAbilityContext()) {
                 isContextValid = true;
             } else {
-                ACCOUNT_LOGE("Context is not UIAbilityContext, not supported in public API");
-                std::string errMsg = ConvertToJsErrMsg(ERR_JS_PARAMETER_ERROR);
-                taihe::set_business_error(ERR_JS_PARAMETER_ERROR, errMsg.c_str());
+                AccountTaiheThrow("AcquireBatchAuthorizationPromise", ERR_JS_PARAMETER_ERROR,
+                    ConvertToJsErrMsg(ERR_JS_PARAMETER_ERROR));
                 return BatchAuthResultMap();
             }
         }
@@ -210,7 +215,9 @@ public:
         ErrCode errCode = OHOS::AccountSA::AuthorizationClient::GetInstance().AcquireAuthorizationForPublic(
             privilegeStrs, isContextValid, callback);
         if (errCode != ERR_OK) {
-            SetAuthorizationBusinessError(errCode);
+            AccountTaiheThrow("AcquireBatchAuthorizationPromise",
+                OHOS::AuthorizationPublicConvertToJsErrCode(errCode),
+                OHOS::ConvertToJsErrMsg(OHOS::AuthorizationPublicConvertToJsErrCode(errCode)));
             return BatchAuthResultMap();
         }
         return WaitForBatchAuthorizationResult(callback);

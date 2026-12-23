@@ -80,18 +80,20 @@ static bool ParsePrivilegeArray(napi_env env, napi_value value, std::vector<std:
     bool isArray = false;
     NAPI_CALL_BASE(env, napi_is_array(env, value, &isArray), false);
     if (!isArray) {
-        AccountNapiThrow(env, ERR_JS_PARAMETER_ERROR, "The type of \"privileges\" must be Array", throwErr);
+        AccountNapiThrow(env, "ParsePrivilegeArray", ERR_JS_PARAMETER_ERROR,
+            "The type of \"privileges\" must be Array", throwErr);
         return false;
     }
     uint32_t length = 0;
     NAPI_CALL_BASE(env, napi_get_array_length(env, value, &length), false);
     if (length == 0) {
-        AccountNapiThrow(env, ERR_JS_INVALID_PARAMETER, "The privileges array is empty", throwErr);
+        AccountNapiThrow(env, "ParsePrivilegeArray", ERR_JS_INVALID_PARAMETER,
+            "The privileges array is empty", throwErr);
         return false;
     }
     if (length > MAX_BATCH_PRIVILEGE_COUNT) {
-        AccountNapiThrow(env, ERR_JS_INVALID_PARAMETER, "The privileges array exceeds the maximum batch size of 5",
-            throwErr);
+        AccountNapiThrow(env, "ParsePrivilegeArray", ERR_JS_INVALID_PARAMETER,
+            "The privileges array exceeds the maximum batch size of 5", throwErr);
         return false;
     }
     for (uint32_t i = 0; i < length; ++i) {
@@ -309,9 +311,8 @@ static bool ParseContextForAcquireBatchAuthorization(napi_env env, napi_callback
         return false;
     }
     if (argc < ARG_SIZE_TWO) {
-        ACCOUNT_LOGE("Need input two parameters, but got %{public}zu", argc);
-        AccountNapiThrow(env, ERR_JS_PARAMETER_ERROR, "Parameter error. The number of parameters should be 2",
-            asyncContext->throwErr);
+        AccountNapiThrow(env, "ParseContextForAcquireBatchAuthorization", ERR_JS_PARAMETER_ERROR,
+            "Parameter error. The number of parameters should be 2", asyncContext->throwErr);
         return false;
     }
     if (!ParsePrivilegeArray(env, argv[PARAM_ZERO], asyncContext->privileges, asyncContext->throwErr)) {
