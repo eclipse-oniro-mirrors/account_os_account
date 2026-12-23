@@ -36,6 +36,7 @@
 | Noisy log / HiSysEvent flood on hot path | P15 | CE15 | ACCOUNT_LOG* / HiSysEventWrite on frequently-called / data-query hot paths |
 | Taihe/NAPI implementation divergence | P16 | CE16 | frameworks/ets/taihe/**/src/*.impl.cpp vs interfaces/kits/napi/**/src/napi_*.cpp |
 | Admin-role change without PC-emulator verification | P17 | CE17 | OsAccountType::ADMIN / ADMIN_LOCAL_NAME / tee_auth_adapter_soft |
+| API error path without matching HILOG error log | P18 | CE18 | All API error emission points (NAPI / Taihe / CAPI / CJ, etc.): throw / promise reject / callback error / non-zero error-code return |
 
 ### Non-greppable information (unique value of AGENTS.md)
 The following information **cannot be obtained via code grep** and must be sourced from this file:
@@ -270,6 +271,13 @@ These changes carry high risk and must not be made autonomously:
   (see §5.2/§5.3). An uncovered new interface drops the subsystem's interface
   coverage rate; the change must not be committed until the matching test case
   exists.
+- **API error-path HILOG logging (MANDATORY, 致命)**: every API error path across
+  all API bindings (NAPI / Taihe / CAPI / CJ, etc.) — synchronous throw, promise
+  rejection, callback error, or non-zero error-code return — must synchronously
+  emit a HILOG error log containing both `errorCode` and error-message
+  (`errorMessage`; `errorMsg` / `errorMesg`) fields, with values exactly matching
+  the error returned to the caller. Missing log, non-error log level, missing
+  field, or mismatched value is a CRITICAL (致命) defect (see Pitfall 18).
 
 ### 3.2 Ask before
 
@@ -699,6 +707,42 @@ emulator is classified 致命.
 
 ⚠ **Common omissions**: ① treating an admin-type change as "just an enum tweak" and doing compile-only verification ② verifying only on a TEE device (RK3568) so the `tee_auth_adapter_soft.cpp` admin branch stays untested ③ booting the emulator but not exercising the admin account lifecycle (create/activate/switch/query) ④ changing admin flags (`os_account_enable_default_admin_name` / `os_account_support_admin_access_control`) without full emulator rebuild + boot ⑤ forgetting `OsAccountInfo::type_` defaults to `ADMIN` (`os_account_info.h`), so an unconfigured account silently reads as admin and a diff can be misjudged as "not admin-related".
 
+**Pitfall 18 — Every API error path MUST synchronously emit a HILOG error log with `errorCode` and error-message fields matching the API return; missing or mismatched logs are a CRITICAL (致命) issue.**
+Whenever an API exposes an error to its caller — across **any** API binding
+(NAPI, Taihe/ANI, C API, CJ, etc.; `napi_throw`, `AccountNapiThrow`,
+`napi_reject_deferred`, `taihe::set_business_error`, `AccountTaiheThrow`,
+C/CJ error-code returns, etc. are only examples) — including synchronous throw,
+promise rejection, callback error delivery, and any non-zero error-code return,
+that same error path must synchronously emit a HILOG error-level log
+(`ACCOUNT_LOGE`; the repo style
+`ACCOUNT_LOGE("%{public}s failed, errorCode:%{public}d, errorMessage:%{public}s.", ...)`
+is an example, not a byte-for-byte format requirement).
+The log must contain both an `errorCode` field and an error-message field
+(`errorMessage`, or the file's existing `errorMsg` / `errorMesg` spelling), and
+their values must exactly match the error code and error message returned to the
+API caller. Use the final converted code and message actually returned to the
+caller (e.g. the outputs of `GenerateBusinessErrorCode` / `ConvertToJsErrMsg` /
+`GenerateBusinessError`, or the explicit `jsErrMsg` passed to
+`AccountNapiThrow` / `taihe::set_business_error`) — never log a different native
+`errCode` or a generic message in place of the returned one. This requirement
+applies to every error branch (parameter validation, permission denial,
+service/IPC failure, async callback/promise failure); a log emitted only in a
+lower service layer does not satisfy it if the API-layer error emission has no
+matching log. Emit the log only on the error branch — never on the success
+branch (Pitfall 15 still applies).
+  Policy origin: code-review supplementary rule (2026-12) — API error paths
+  without a matching HILOG error log are rejected as 致命.
+
+**Code-level evidence checklist (CE18):**
+- Enumerate every API error-emission point in the diff/affected API across all bindings (NAPI / Taihe / CAPI / CJ / innerkit): `napi_throw` / `AccountNapiThrow` / `AccountIAMNapiThrow` / `ThrowParam*Error` / `napi_reject_deferred` / `ProcessCallbackOrPromise` error branch / callback `OnResult` / `OnBatchResult` error branch / `taihe::set_business_error` / `AccountTaiheThrow`, C/CJ/FFI error-code returns (`return OS_ACCOUNT_ERR_*`, out-param `errCode`), and any non-zero error-code return exposed to callers.
+- For each error point, confirm an `ACCOUNT_LOGE` (HILOG error level) executes synchronously on that same branch before/at error emission; no error branch may rely only on a lower-layer log or a success-path log.
+- Confirm the log contains both `errorCode` and an error-message field (repo convention `errorCode:%{public}d, errorMessage:%{public}s`) and that both values equal the code/message actually returned by the API after native→JS/business conversion.
+- Check non-logging helper overloads and shortcuts: e.g. `AccountNapiThrow(env, nativeErrCode, throwErr)`, direct `GenerateBusinessError(...)` + `napi_throw`, and direct `taihe::set_business_error(...)` call sites — ensure the actual emission path logs, or route it through the logging overload/helper.
+- Confirm custom parameter/validation messages are logged verbatim as returned, and converted error codes are the JS-visible/business code (e.g. `GenerateBusinessErrorCode` / `AccountIAMConvertToJSErrCode` / `AuthorizationPublicConvertToJsErrCode` output), not the internal `ERR_*` value.
+- Confirm the log is emitted only on error branches (not on success), so it does not violate Pitfall 15.
+
+⚠ **Common omissions**: ① logging only the internal/native `errCode` while the API throws the converted JS code ② logging a generic message instead of the exact `jsErrMsg` returned ③ missing logs on parameter-validation / permission-denial early returns ④ missing logs on async promise/callback rejection paths (only logging in the sync path) ⑤ assuming a service-layer `ACCOUNT_LOGE` satisfies the API-layer requirement ⑥ calling non-logging `AccountNapiThrow` / `GenerateBusinessError` / `taihe::set_business_error` directly without an error log ⑦ using wrong log level (`INFO`/`WARN`/`DEBUG`) instead of error ⑧ emitting the log on the success branch too (P15 noise).
+
 ---
 
 ## 4. Data Storage & Configuration
@@ -768,6 +812,7 @@ Common products: `rk3568`, `hi3516`, `ohos-sdk`.
 | Anything in SA startup path | **Do not commit without user approval** (Pitfall 5) |
 | Locking / concurrency | Review lock hierarchy in nested AGENTS.md; check for new cross-lock calls |
 | Admin-role functionality (`OsAccountType::ADMIN` paths, admin flags) | **PC-emulator verification mandatory (Pitfall 17)**: no-TEE emulator boot + admin account create/activate/switch/query; device-only or compile-only verification is 致命 |
+| API error paths (throw / promise / callback / error-code return) | **HILOG error log mandatory (Pitfall 18)**: every error branch across all API bindings (NAPI / Taihe / CAPI / CJ, etc.) must synchronously log `ACCOUNT_LOGE` with `errorCode` and error-message (`errorMessage` / `errorMsg` / `errorMesg`) fields equal to the values returned to the caller; missing log, non-error level, missing field, or mismatched value is 致命 |
 
 **Before adding any test case** (`*_test.cpp` / `*_moduletest.cpp`): first
 confirm whether the branch / scenario the new case intends to cover is already
