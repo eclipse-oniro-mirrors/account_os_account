@@ -3360,6 +3360,7 @@ void IInnerOsAccountManager::RollBackToEarlierAccount(int32_t fromId, int32_t to
     if (fromId == toId) {
         return;
     }
+    OsAccountInterface::SendToCESAccountSwitched(fromId, toId, displayId);
     subscribeManager_.Publish(toId, OS_ACCOUNT_SUBSCRIBE_TYPE::SWITCHED, fromId, displayId);
     ACCOUNT_LOGI("RollBackToEarlierAccount end publishing pre switch event.");
     OsAccountInfo osAccountInfo;
@@ -3369,6 +3370,7 @@ void IInnerOsAccountManager::RollBackToEarlierAccount(int32_t fromId, int32_t to
     subscribeManager_.AwaitPublish(switchingFuture, OsAccountState::SWITCHING, fromId, toId, displayId);
     OsAccountInterface::PublishCommonEvent(osAccountInfo,
         OHOS::EventFwk::CommonEventSupport::COMMON_EVENT_USER_FOREGROUND, Constants::OPERATION_SWITCH);
+    OsAccountInterface::SendToCESAccountSwitched(toId, fromId, displayId);
     subscribeManager_.Publish(fromId, OS_ACCOUNT_SUBSCRIBE_TYPE::SWITCHED, toId, displayId);
     ReportOsAccountSwitch(toId, fromId);
     ACCOUNT_LOGI("RollBackToEarlierAccount end publishing post switch event.");

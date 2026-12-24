@@ -16,6 +16,10 @@
 #ifndef OS_ACCOUNT_PARAMTER_MOCK_TEST_MOCK_INCLUDE_MOCK_ACCOUNT_MGR_SERVICE_H
 #define OS_ACCOUNT_PARAMTER_MOCK_TEST_MOCK_INCLUDE_MOCK_ACCOUNT_MGR_SERVICE_H
 
+#include <cstdint>
+#include <string>
+#include <vector>
+
 namespace OHOS {
 namespace AccountSA {
 enum ErrTypeResult {
@@ -29,7 +33,20 @@ enum ErrTypeResult {
     ERR_INTERFACE_STORAGE_START,
     ERR_INTERFACE_BMS_CREATE,
 };
+struct CesSwitchedCallRecord {
+    int32_t newId;
+    int32_t oldId;
+    uint64_t displayId;
+};
+
+struct PublishCommonEventRecord {
+    int32_t localId;
+    std::string action;
+};
+
 extern int g_errType;
+extern std::vector<CesSwitchedCallRecord> g_cesSwitchedCalls;
+extern std::vector<PublishCommonEventRecord> g_publishCommonEventCalls;
 }  // namespace AccountSA
 }  // namespace OHOS
 #endif /* OS_ACCOUNT_PARAMTER_MOCK_TEST_MOCK_INCLUDE_MOCK_ACCOUNT_MGR_SERVICE_H */
