@@ -762,6 +762,63 @@ HWTEST_F(OsAccountTest, StringRawData_002, TestSize.Level3)
 }
 
 /**
+ * @tc.name: StringRawData_003
+ * @tc.desc: Test RawDataCpy with valid data.
+ * @tc.type: FUNC
+ */
+HWTEST_F(OsAccountTest, StringRawData_003, TestSize.Level3)
+{
+    StringRawData rawData;
+    string str1 = STRING_NAME;
+    EXPECT_EQ(rawData.Marshalling(str1), ERR_OK);
+    StringRawData rawData2;
+    rawData2.size = rawData.size;
+    EXPECT_EQ(rawData2.RawDataCpy(rawData.data), ERR_OK);
+    string str2 = "";
+    EXPECT_EQ(rawData2.Unmarshalling(str2), ERR_OK);
+    EXPECT_EQ(str2, STRING_NAME);
+}
+
+/**
+ * @tc.name: StringRawData_004
+ * @tc.desc: Test RawDataCpy with size equal to zero (valid empty data).
+ * @tc.type: FUNC
+ */
+HWTEST_F(OsAccountTest, StringRawData_004, TestSize.Level3)
+{
+    StringRawData rawData;
+    rawData.size = 0;
+    string str1 = STRING_NAME;
+    EXPECT_EQ(rawData.RawDataCpy(str1.c_str()), ERR_OK);
+    EXPECT_EQ(rawData.serializedData.size(), 0u);
+}
+
+/**
+ * @tc.name: StringRawData_005
+ * @tc.desc: Test RawDataCpy with size exceeding the upper limit.
+ * @tc.type: FUNC
+ */
+HWTEST_F(OsAccountTest, StringRawData_005, TestSize.Level3)
+{
+    StringRawData rawData;
+    rawData.size = Constants::IPC_WRITE_RAW_DATA_MAX_SIZE;
+    string str1 = STRING_NAME;
+    EXPECT_EQ(rawData.RawDataCpy(str1.c_str()), ERR_ACCOUNT_COMMON_INVALID_PARAMETER);
+}
+
+/**
+ * @tc.name: StringRawData_006
+ * @tc.desc: Test RawDataCpy with null input data.
+ * @tc.type: FUNC
+ */
+HWTEST_F(OsAccountTest, StringRawData_006, TestSize.Level3)
+{
+    StringRawData rawData;
+    rawData.size = sizeof(uint32_t);
+    EXPECT_EQ(rawData.RawDataCpy(nullptr), ERR_ACCOUNT_COMMON_INVALID_PARAMETER);
+}
+
+/**
  * @tc.name: OnComplete_001
  * @tc.desc: Test that neither cv_ nor callbackCounter is empty.
  * @tc.type: FUNC

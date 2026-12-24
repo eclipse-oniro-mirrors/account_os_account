@@ -54,6 +54,9 @@ struct StringRawData {
 
     int32_t RawDataCpy(const void* inData)
     {
+        if (inData == nullptr || size >= Constants::IPC_WRITE_RAW_DATA_MAX_SIZE) {
+            return ERR_ACCOUNT_COMMON_INVALID_PARAMETER;
+        }
         std::stringstream ss;
         ss.write(reinterpret_cast<const char *>(inData), size);
         serializedData = ss.str();
