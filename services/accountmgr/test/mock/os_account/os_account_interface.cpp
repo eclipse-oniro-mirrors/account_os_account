@@ -20,6 +20,8 @@
 namespace OHOS {
 namespace AccountSA {
 int g_errType = ERR_INTERFACE_OK;
+std::vector<CesSwitchedCallRecord> g_cesSwitchedCalls;
+std::vector<PublishCommonEventRecord> g_publishCommonEventCalls;
 ErrCode OsAccountInterface::SendToAMSAccountStart(OsAccountInfo &osAccountInfo, const uint64_t displayId,
     const OsAccountStartCallbackFunc &callbackFunc, bool isAppRecovery)
 {
@@ -121,12 +123,14 @@ void OsAccountInterface::SendToCESAccountDelete(OsAccountInfo &osAccountInfo)
 void OsAccountInterface::SendToCESAccountSwitched(int newId, int oldId, uint64_t displayId)
 {
     ACCOUNT_LOGI("mock OsAccountInterface SendToCESAccountSwitched start");
+    g_cesSwitchedCalls.push_back({newId, oldId, displayId});
 }
 
 void OsAccountInterface::PublishCommonEvent(
     const OsAccountInfo &osAccountInfo, const std::string &commonEvent, const std::string &operation)
 {
     ACCOUNT_LOGI("mock OsAccountInterface PublishCommonEvent start");
+    g_publishCommonEventCalls.push_back({osAccountInfo.GetLocalId(), commonEvent});
     return;
 }
 

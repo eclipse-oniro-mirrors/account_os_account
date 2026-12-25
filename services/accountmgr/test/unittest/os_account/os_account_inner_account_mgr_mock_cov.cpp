@@ -32,6 +32,7 @@ using namespace OHOS;
 using namespace AccountSA;
 
 const int TEST_USER_ID10 = 10;
+const int TEST_USER_ID55 = 55;
 
 class OsAccountInnerAccountmgrMockCov : public testing::Test {
 public:
@@ -120,6 +121,33 @@ HWTEST_F(OsAccountInnerAccountmgrMockCov, SendMsgForAccountActivateTest001, Test
     g_errType = ERR_INTERFACE_STORAGE_START;
     ErrCode errCode = innerMgrService_->SendMsgForAccountActivate(osAccountInfo, true, 0, false);
     EXPECT_EQ(errCode, ERR_ACCOUNT_COMMON_GET_SYSTEM_ABILITY_MANAGER);
+}
+
+/**
+ * @tc.name: RollBackToEarlierAccountUserSwitchedTest001
+ * @tc.desc: Rollback publishes USER_SWITCHED for both directions and restores old foreground
+ * @tc.type: FUNC
+ */
+HWTEST_F(OsAccountInnerAccountmgrMockCov, RollBackToEarlierAccountUserSwitchedTest001, TestSize.Level1)
+{
+    g_cesSwitchedCalls.clear();
+    g_publishCommonEventCalls.clear();
+    innerMgrService_->RollBackToEarlierAccount(TEST_USER_ID10, TEST_USER_ID55, 0);
+
+    ASSERT_EQ(g_cesSwitchedCalls.size(), 2U);
+    EXPECT_EQ(g_cesSwitchedCalls[0].newId, TEST_USER_ID10);
+    EXPECT_EQ(g_cesSwitchedCalls[0].oldId, TEST_USER_ID55);
+    EXPECT_EQ(g_cesSwitchedCalls[1].newId, TEST_USER_ID55);
+    EXPECT_EQ(g_cesSwitchedCalls[1].oldId, TEST_USER_ID10);
+
+    bool foundForeground = false;
+    for (const auto &call : g_publishCommonEventCalls) {
+        if (call.localId == TEST_USER_ID55 && call.action.find("USER_FOREGROUND") != std::string::npos) {
+            foundForeground = true;
+            break;
+        }
+    }
+    EXPECT_TRUE(foundForeground);
 }
 
 /**
