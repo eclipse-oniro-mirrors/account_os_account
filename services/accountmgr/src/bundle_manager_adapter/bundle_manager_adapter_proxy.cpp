@@ -426,18 +426,9 @@ ErrCode BundleManagerAdapterProxy::QueryExtensionAbilityInfosV9(const Want &want
         ACCOUNT_LOGE("QueryExtensionAbilityInfosV9 err: %{public}d", ret);
         return ret;
     }
-    int32_t infoSize = reply.ReadInt32();
-    if (infoSize < 0 || infoSize > MAX_INFO_SIZE) {
-        ACCOUNT_LOGE("invalid infoSize: %{public}d", infoSize);
+    if (InnerGetVectorFromParcelIntelligent<ExtensionAbilityInfo>(reply, extensionInfos) != ERR_OK) {
+        ACCOUNT_LOGE("QueryExtensionAbilityInfosV9 parse vector failed");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
-    }
-    for (int32_t i = 0; i < infoSize; i++) {
-        std::unique_ptr<ExtensionAbilityInfo> info(reply.ReadParcelable<ExtensionAbilityInfo>());
-        if (info == nullptr) {
-            ACCOUNT_LOGE("Read Parcelable infos failed");
-            return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
-        }
-        extensionInfos.emplace_back(*info);
     }
     return ERR_OK;
 }
@@ -732,16 +723,10 @@ bool BundleManagerAdapterProxy::GetParcelableInfos(BundleMgrInterfaceCode code, 
         return false;
     }
 
-    int32_t infoSize = reply.ReadInt32();
-    for (int32_t i = 0; i < infoSize; i++) {
-        std::unique_ptr<T> info(reply.ReadParcelable<T>());
-        if (info == nullptr) {
-            ACCOUNT_LOGE("Read Parcelable infos failed");
-            return false;
-        }
-        parcelableInfos.emplace_back(*info);
+    if (InnerGetVectorFromParcelIntelligent<T>(reply, parcelableInfos) != ERR_OK) {
+        ACCOUNT_LOGE("GetParcelableInfos parse vector failed");
+        return false;
     }
-    ACCOUNT_LOGI("get parcelable infos success");
     return true;
 }
 
@@ -794,7 +779,7 @@ ErrCode BundleManagerAdapterProxy::InnerGetVectorFromParcelIntelligent(
         std::unique_ptr<T> info(tempParcel.ReadParcelable<T>());
         if (info == nullptr) {
             ACCOUNT_LOGE("Read Parcelable infos failed");
-            return false;
+            return ERR_APPEXECFWK_PARCEL_ERROR;
         }
         parcelableInfos.emplace_back(*info);
     }
