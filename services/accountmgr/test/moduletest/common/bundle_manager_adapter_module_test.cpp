@@ -19,10 +19,14 @@
 #include <sys/mman.h>
 
 #include "account_log_wrapper.h"
+#include "appexecfwk_errors.h"
+#include "ipc_object_stub.h"
+#include "ipc_types.h"
 #define private public
 #include "bundle_manager_adapter.h"
 #include "bundle_manager_adapter_proxy.h"
 #undef private
+#include "bundle_user_manager_adapter_proxy.h"
 #include "iservice_registry.h"
 #include "system_ability_definition.h"
 #include "system_ability.h"
@@ -48,6 +52,65 @@ const std::string INVALID_BUNDLE_NAME = "testbundlename";
 const std::string BUNDLE_NAME = "com.ohos.launcher";
 const int32_t FLAGS = 1;
 const int32_t USER_ID = 1;
+constexpr ErrCode TEST_BMS_REMOVE_FAILURE = ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
+
+class FakeBmsUserMgrStub final : public IPCObjectStub {
+public:
+    FakeBmsUserMgrStub(int32_t replyCode, bool transportFail)
+        : IPCObjectStub(u"fake_bms_user_mgr"), replyCode_(replyCode), transportFail_(transportFail)
+    {}
+
+    int OnRemoteRequest(uint32_t code, MessageParcel &data, MessageParcel &reply, MessageOption &option) override
+    {
+        if (code != static_cast<uint32_t>(AppExecFwk::BundleUserMgrInterfaceCode::REMOVE_USER)) {
+            return IPCObjectStub::OnRemoteRequest(code, data, reply, option);
+        }
+        if (transportFail_) {
+            return UNKNOWN_ERROR;
+        }
+        int32_t userId = data.ReadInt32();
+        (void)userId;
+        if (!reply.WriteInt32(replyCode_)) {
+            return UNKNOWN_ERROR;
+        }
+        return NO_ERROR;
+    }
+
+private:
+    int32_t replyCode_;
+    bool transportFail_;
+};
+
+class FakeUserMgrProxy final : public BundleUserManagerAdapterProxy {
+public:
+    explicit FakeUserMgrProxy(ErrCode replyCode)
+        : BundleUserManagerAdapterProxy(sptr<IRemoteObject>()), replyCode_(replyCode)
+    {}
+
+    ErrCode RemoveUser(int32_t userId) override
+    {
+        (void)userId;
+        return replyCode_;
+    }
+
+private:
+    ErrCode replyCode_;
+};
+
+class FakeAdapterProxy final : public BundleManagerAdapterProxy {
+public:
+    explicit FakeAdapterProxy(const sptr<AppExecFwk::IBundleUserMgr> &userMgr)
+        : BundleManagerAdapterProxy(sptr<IRemoteObject>()), userMgr_(userMgr)
+    {}
+
+    sptr<AppExecFwk::IBundleUserMgr> GetBundleUserMgr() override
+    {
+        return userMgr_;
+    }
+
+private:
+    sptr<AppExecFwk::IBundleUserMgr> userMgr_;
+};
 } // namespace
 
 void BundleManagerModuleTest::SetUpTestCase(void)
@@ -521,4 +584,64 @@ HWTEST_F(BundleManagerModuleTest, BundleManagerAdapter_GetMainAndCloneBundleInfo
     ErrCode ret = g_bundleManagerAdapterProxyRemoteNull->GetMainAndCloneBundleInfo(
         BUNDLE_NAME, FLAGS, USER_ID, bundleInfos);
     EXPECT_NE(ret, ERR_OK);
+}
+
+/**
+ * @tc.name: BundleManagerAdapter_RemoveUser_0100
+ * @tc.desc: BMS USER_NOT_EXIST (8520449) is an idempotent "already removed" state; RemoveUser returns ERR_OK.
+ * @tc.type: FUNC
+ */
+HWTEST_F(BundleManagerModuleTest, BundleManagerAdapter_RemoveUser_0100, TestSize.Level1)
+{
+    auto *adapter = BundleManagerAdapter::GetInstance();
+    sptr<AppExecFwk::IBundleMgr> oldProxy = adapter->proxy_;
+    sptr<FakeUserMgrProxy> userMgr = sptr<FakeUserMgrProxy>(new FakeUserMgrProxy(ERR_APPEXECFWK_USER_NOT_EXIST));
+    sptr<AppExecFwk::IBundleUserMgr> userMgrBase = userMgr;
+    sptr<AppExecFwk::IBundleMgr> fakeProxy = sptr<FakeAdapterProxy>(new FakeAdapterProxy(userMgrBase));
+    adapter->proxy_ = fakeProxy;
+    EXPECT_EQ(ERR_OK, adapter->RemoveUser(USER_ID));
+    adapter->proxy_ = oldProxy;
+}
+
+/**
+ * @tc.name: BundleManagerAdapter_RemoveUser_0200
+ * @tc.desc: Non-USER_NOT_EXIST BMS failure must be returned to the caller instead of masked as ERR_OK.
+ * @tc.type: FUNC
+ */
+HWTEST_F(BundleManagerModuleTest, BundleManagerAdapter_RemoveUser_0200, TestSize.Level1)
+{
+    auto *adapter = BundleManagerAdapter::GetInstance();
+    sptr<AppExecFwk::IBundleMgr> oldProxy = adapter->proxy_;
+    sptr<FakeUserMgrProxy> userMgr = sptr<FakeUserMgrProxy>(new FakeUserMgrProxy(TEST_BMS_REMOVE_FAILURE));
+    sptr<AppExecFwk::IBundleUserMgr> userMgrBase = userMgr;
+    sptr<AppExecFwk::IBundleMgr> fakeProxy = sptr<FakeAdapterProxy>(new FakeAdapterProxy(userMgrBase));
+    adapter->proxy_ = fakeProxy;
+    EXPECT_EQ(TEST_BMS_REMOVE_FAILURE, adapter->RemoveUser(USER_ID));
+    adapter->proxy_ = oldProxy;
+}
+
+/**
+ * @tc.name: BundleManagerAdapter_RemoveUser_0300
+ * @tc.desc: BundleUserManagerAdapterProxy surfaces the BMS reply error code from RemoveUser instead of swallowing it.
+ * @tc.type: FUNC
+ */
+HWTEST_F(BundleManagerModuleTest, BundleManagerAdapter_RemoveUser_0300, TestSize.Level1)
+{
+    auto userMgr = sptr<FakeBmsUserMgrStub>(new FakeBmsUserMgrStub(ERR_APPEXECFWK_USER_NOT_EXIST, false));
+    sptr<IRemoteObject> userMgrObj = userMgr;
+    BundleUserManagerAdapterProxy userMgrProxy(userMgrObj);
+    EXPECT_EQ(ERR_APPEXECFWK_USER_NOT_EXIST, userMgrProxy.RemoveUser(USER_ID));
+}
+
+/**
+ * @tc.name: BundleManagerAdapter_RemoveUser_0400
+ * @tc.desc: A BMS transaction failure is propagated by the proxy and by RemoveUser instead of being masked as ERR_OK.
+ * @tc.type: FUNC
+ */
+HWTEST_F(BundleManagerModuleTest, BundleManagerAdapter_RemoveUser_0400, TestSize.Level1)
+{
+    auto userMgr = sptr<FakeBmsUserMgrStub>(new FakeBmsUserMgrStub(ERR_OK, true));
+    sptr<IRemoteObject> userMgrObj = userMgr;
+    BundleUserManagerAdapterProxy userMgrProxy(userMgrObj);
+    EXPECT_NE(ERR_OK, userMgrProxy.RemoveUser(USER_ID));
 }
