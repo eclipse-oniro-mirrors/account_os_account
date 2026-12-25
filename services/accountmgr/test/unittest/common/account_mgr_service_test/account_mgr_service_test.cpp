@@ -429,6 +429,21 @@ HWTEST_F(AccountMgrServiceTest, AccountMgrServiceHandleStartFail002, TestSize.Le
 }
 
 /**
+ * @tc.name: AccountMgrServiceHandleStartFail003
+ * @tc.desc: Test HandleStartFail resets state from RUNNING (set before Publish) so samgr retry can re-enter Init
+ * @tc.type: FUNC
+ * @tc.require:
+ */
+HWTEST_F(AccountMgrServiceTest, AccountMgrServiceHandleStartFail003, TestSize.Level2)
+{
+    ASSERT_NE(g_accountMgrService, nullptr);
+    g_accountMgrService->state_ = ServiceRunningState::STATE_RUNNING;
+    g_accountMgrService->HandleStartFail(ERR_ACCOUNT_MGR_ADD_TO_SA_ERROR);
+    ASSERT_EQ(g_accountMgrService->state_, ServiceRunningState::STATE_NOT_START);
+    ASSERT_EQ(g_accountMgrService->registerToService_, false);
+}
+
+/**
  * @tc.name: AccountMgrServiceDump001
  * @tc.desc: Test Dump failed with invlaied fd and dumpHelper is nullptr.
  * @tc.type: FUNC
