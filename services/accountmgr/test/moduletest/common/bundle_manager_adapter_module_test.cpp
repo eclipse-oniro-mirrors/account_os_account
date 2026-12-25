@@ -588,7 +588,7 @@ HWTEST_F(BundleManagerModuleTest, BundleManagerAdapter_GetMainAndCloneBundleInfo
 
 /**
  * @tc.name: BundleManagerAdapter_RemoveUser_0100
- * @tc.desc: BMS USER_NOT_EXIST (8520449) is an idempotent "already removed" state; RemoveUser returns ERR_OK.
+ * @tc.desc: Adapter surfaces BMS USER_NOT_EXIST (8520449) unchanged so the business layer can decide idempotency.
  * @tc.type: FUNC
  */
 HWTEST_F(BundleManagerModuleTest, BundleManagerAdapter_RemoveUser_0100, TestSize.Level1)
@@ -599,7 +599,7 @@ HWTEST_F(BundleManagerModuleTest, BundleManagerAdapter_RemoveUser_0100, TestSize
     sptr<AppExecFwk::IBundleUserMgr> userMgrBase = userMgr;
     sptr<AppExecFwk::IBundleMgr> fakeProxy = sptr<FakeAdapterProxy>(new FakeAdapterProxy(userMgrBase));
     adapter->proxy_ = fakeProxy;
-    EXPECT_EQ(ERR_OK, adapter->RemoveUser(USER_ID));
+    EXPECT_EQ(ERR_APPEXECFWK_USER_NOT_EXIST, adapter->RemoveUser(USER_ID));
     adapter->proxy_ = oldProxy;
 }
 

@@ -23,6 +23,7 @@
 #include "ability_manager_adapter.h"
 #include "account_constants.h"
 #include "account_log_wrapper.h"
+#include "appexecfwk_errors.h"
 #include "bundle_manager_adapter.h"
 #ifdef HAS_CES_PART
 #include "common_event_manager.h"
@@ -287,7 +288,16 @@ ErrCode OsAccountInterface::IsBundleInstalled(
 
 ErrCode OsAccountInterface::SendToBMSAccountDelete(OsAccountInfo &osAccountInfo)
 {
-    return BundleManagerAdapter::GetInstance()->RemoveUser(osAccountInfo.GetLocalId());
+    int32_t localId = osAccountInfo.GetLocalId();
+    ErrCode result = BundleManagerAdapter::GetInstance()->RemoveUser(localId);
+    if (result == ERR_APPEXECFWK_USER_NOT_EXIST) {
+        ACCOUNT_LOGI("BundleManager user %{public}d does not exist, treat as removed", localId);
+        return ERR_OK;
+    }
+    if (result != ERR_OK) {
+        ReportOsAccountOperationFail(localId, "remove", result, "BundleManager failed to remove user");
+    }
+    return result;
 }
 
 void OsAccountInterface::SendToBMSAccountUnlocked(const OsAccountInfo &osAccountInfo)

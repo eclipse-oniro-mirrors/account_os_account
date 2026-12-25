@@ -17,7 +17,6 @@
 #include "account_error_no.h"
 #include "account_log_wrapper.h"
 #include "account_hisysevent_adapter.h"
-#include "appexecfwk_errors.h"
 #include "hitrace_adapter.h"
 #include "if_system_ability_manager.h"
 #include "iservice_registry.h"
@@ -245,30 +244,18 @@ ErrCode BundleManagerAdapter::RemoveUser(int32_t userId)
     ErrCode result = Connect();
     if (result != ERR_OK) {
         ACCOUNT_LOGE("failed to connect bundle manager service.");
-        ReportOsAccountOperationFail(userId, "remove", result, "Failed to connect BundleManager service");
         return result;
     }
 
     auto bundleUserMgrProxy = proxy_->GetBundleUserMgr();
     if (!bundleUserMgrProxy) {
         ACCOUNT_LOGE("failed to get bundleUserMgrProxy");
-        ReportOsAccountOperationFail(userId, "remove",
-            ERR_OSACCOUNT_SERVICE_INTERFACE_TO_BM_ACCOUNT_DELETE_ERROR,
-            "Failed to get BundleUserMgr");
         return ERR_OSACCOUNT_SERVICE_INTERFACE_TO_BM_ACCOUNT_DELETE_ERROR;
     }
     StartTraceAdapter("BundleManageService RemoveUser");
     result = bundleUserMgrProxy->RemoveUser(userId);
     FinishTraceAdapter();
-    if (result == ERR_APPEXECFWK_USER_NOT_EXIST) {
-        ACCOUNT_LOGI("BundleManager user %{public}d not exist, ignore remove error", userId);
-        return ERR_OK;
-    }
-    if (result != ERR_OK) {
-        ReportOsAccountOperationFail(userId, "remove", result, "BundleManager failed to remove user");
-        return result;
-    }
-    return ERR_OK;
+    return result;
 }
 
 #ifdef ENABLE_MULTIPLE_OS_ACCOUNT_SUBSPACE
