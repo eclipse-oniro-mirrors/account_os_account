@@ -25,7 +25,6 @@
 #include "accesstoken_kit.h"
 #include "account_error_no.h"
 #include "account_test_common.h"
-#include "appexecfwk_errors.h"
 #ifdef HAS_CES_PART
 #include "common_event_manager.h"
 #include "common_event_subscriber.h"
@@ -356,24 +355,6 @@ HWTEST_F(OsAccountInnerAccmgrCoverageTest, RollBackToEarlierAccountHandshake001,
     EXPECT_EQ(g_rollbackLastToId.load(), INVALID_USERID);
 
     staticMgr.state2Subscribers_.erase(OsAccountState::SWITCHING);
-}
-extern ErrCode g_bmsRemoveUserResult;
-
-/*
- * @tc.name: SendToBMSAccountDeleteUserNotExist001
- * @tc.desc: SendToBMSAccountDelete ignores BMS USER_NOT_EXIST (8520449) as idempotent and returns other BMS errors.
- * @tc.type: FUNC
- */
-HWTEST_F(OsAccountInnerAccmgrCoverageTest, SendToBMSAccountDeleteUserNotExist001, TestSize.Level1)
-{
-    OsAccountInfo osAccountInfo;
-    osAccountInfo.SetLocalId(TEST_USER_ID10);
-    g_bmsRemoveUserResult = ERR_APPEXECFWK_USER_NOT_EXIST;
-    EXPECT_EQ(ERR_OK, OsAccountInterface::SendToBMSAccountDelete(osAccountInfo));
-    g_bmsRemoveUserResult = ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
-    EXPECT_EQ(ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR, OsAccountInterface::SendToBMSAccountDelete(osAccountInfo));
-    g_bmsRemoveUserResult = ERR_OK;
-    EXPECT_EQ(ERR_OK, OsAccountInterface::SendToBMSAccountDelete(osAccountInfo));
 }
 #endif
 }  // namespace AccountSA

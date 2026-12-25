@@ -72,6 +72,7 @@ public:
     ErrCode GetMainAppIndex(const std::string &bundleName, int32_t userId, uint32_t &appIndex);
 
 private:
+    static bool ShouldReportRemoveUserFailure(ErrCode result);
     ErrCode Connect();
     class BundleMgrDeathRecipient : public IRemoteObject::DeathRecipient {
     public:

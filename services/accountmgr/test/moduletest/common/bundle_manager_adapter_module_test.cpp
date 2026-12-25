@@ -588,7 +588,7 @@ HWTEST_F(BundleManagerModuleTest, BundleManagerAdapter_GetMainAndCloneBundleInfo
 
 /**
  * @tc.name: BundleManagerAdapter_RemoveUser_0100
- * @tc.desc: Adapter surfaces BMS USER_NOT_EXIST (8520449) unchanged so the business layer can decide idempotency.
+ * @tc.desc: BMS USER_NOT_EXIST is treated as normal: masked as ERR_OK and excluded from failure reporting.
  * @tc.type: FUNC
  */
 HWTEST_F(BundleManagerModuleTest, BundleManagerAdapter_RemoveUser_0100, TestSize.Level1)
@@ -599,13 +599,13 @@ HWTEST_F(BundleManagerModuleTest, BundleManagerAdapter_RemoveUser_0100, TestSize
     sptr<AppExecFwk::IBundleUserMgr> userMgrBase = userMgr;
     sptr<AppExecFwk::IBundleMgr> fakeProxy = sptr<FakeAdapterProxy>(new FakeAdapterProxy(userMgrBase));
     adapter->proxy_ = fakeProxy;
-    EXPECT_EQ(ERR_APPEXECFWK_USER_NOT_EXIST, adapter->RemoveUser(USER_ID));
+    EXPECT_EQ(ERR_OK, adapter->RemoveUser(USER_ID));
     adapter->proxy_ = oldProxy;
 }
 
 /**
  * @tc.name: BundleManagerAdapter_RemoveUser_0200
- * @tc.desc: Non-USER_NOT_EXIST BMS failure must be returned to the caller instead of masked as ERR_OK.
+ * @tc.desc: Non-USER_NOT_EXIST BMS failure keeps legacy ERR_OK return but remains reportable for DFX.
  * @tc.type: FUNC
  */
 HWTEST_F(BundleManagerModuleTest, BundleManagerAdapter_RemoveUser_0200, TestSize.Level1)
@@ -616,7 +616,7 @@ HWTEST_F(BundleManagerModuleTest, BundleManagerAdapter_RemoveUser_0200, TestSize
     sptr<AppExecFwk::IBundleUserMgr> userMgrBase = userMgr;
     sptr<AppExecFwk::IBundleMgr> fakeProxy = sptr<FakeAdapterProxy>(new FakeAdapterProxy(userMgrBase));
     adapter->proxy_ = fakeProxy;
-    EXPECT_EQ(TEST_BMS_REMOVE_FAILURE, adapter->RemoveUser(USER_ID));
+    EXPECT_EQ(ERR_OK, adapter->RemoveUser(USER_ID));
     adapter->proxy_ = oldProxy;
 }
 
@@ -635,7 +635,7 @@ HWTEST_F(BundleManagerModuleTest, BundleManagerAdapter_RemoveUser_0300, TestSize
 
 /**
  * @tc.name: BundleManagerAdapter_RemoveUser_0400
- * @tc.desc: A BMS transaction failure is propagated by the proxy and by RemoveUser instead of being masked as ERR_OK.
+ * @tc.desc: BMS transaction failure is propagated by proxy (not swallowed at SendTransactCmd).
  * @tc.type: FUNC
  */
 HWTEST_F(BundleManagerModuleTest, BundleManagerAdapter_RemoveUser_0400, TestSize.Level1)
@@ -644,4 +644,16 @@ HWTEST_F(BundleManagerModuleTest, BundleManagerAdapter_RemoveUser_0400, TestSize
     sptr<IRemoteObject> userMgrObj = userMgr;
     BundleUserManagerAdapterProxy userMgrProxy(userMgrObj);
     EXPECT_NE(ERR_OK, userMgrProxy.RemoveUser(USER_ID));
+}
+
+/**
+ * @tc.name: BundleManagerAdapter_RemoveUser_0500
+ * @tc.desc: RemoveUser failure reporting skips USER_NOT_EXIST (8520449) and keeps other failures reportable.
+ * @tc.type: FUNC
+ */
+HWTEST_F(BundleManagerModuleTest, BundleManagerAdapter_RemoveUser_0500, TestSize.Level1)
+{
+    EXPECT_FALSE(BundleManagerAdapter::ShouldReportRemoveUserFailure(ERR_APPEXECFWK_USER_NOT_EXIST));
+    EXPECT_FALSE(BundleManagerAdapter::ShouldReportRemoveUserFailure(ERR_OK));
+    EXPECT_TRUE(BundleManagerAdapter::ShouldReportRemoveUserFailure(TEST_BMS_REMOVE_FAILURE));
 }

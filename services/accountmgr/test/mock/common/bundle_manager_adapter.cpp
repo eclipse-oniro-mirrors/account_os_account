@@ -19,7 +19,6 @@
 
 namespace OHOS {
 namespace AccountSA {
-ErrCode g_bmsRemoveUserResult = ERR_OK;
 namespace {
 const std::string TEST_AUTH_APP_BUNDLE = "com.example.authapp";
 const std::string PERMISSION_START_SYSTEM_DIALOG = "ohos.permission.START_SYSTEM_DIALOG";
@@ -74,7 +73,7 @@ ErrCode BundleManagerAdapter::CreateNewUser(int32_t userId, const std::vector<st
 ErrCode BundleManagerAdapter::RemoveUser(int32_t userId)
 {
     ACCOUNT_LOGI("RemoveUser mock");
-    return g_bmsRemoveUserResult;
+    return ERR_OK;
 }
 
 ErrCode BundleManagerAdapter::GetNameForUid(const int uid, std::string &bundleName)
