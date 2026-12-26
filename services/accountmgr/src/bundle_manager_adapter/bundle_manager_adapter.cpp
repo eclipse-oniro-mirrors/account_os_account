@@ -17,6 +17,7 @@
 #include "account_error_no.h"
 #include "account_log_wrapper.h"
 #include "account_hisysevent_adapter.h"
+#include "appexecfwk_errors.h"
 #include "hitrace_adapter.h"
 #include "if_system_ability_manager.h"
 #include "iservice_registry.h"
@@ -259,7 +260,8 @@ ErrCode BundleManagerAdapter::RemoveUser(int32_t userId)
     StartTraceAdapter("BundleManageService RemoveUser");
     result = bundleUserMgrProxy->RemoveUser(userId);
     FinishTraceAdapter();
-    if (result != ERR_OK) {
+    // BMS USER_NOT_EXIST (8520449) means the user is already removed; treat it as normal and skip failure report.
+    if (result != ERR_OK && result != ERR_APPEXECFWK_USER_NOT_EXIST) {
         ReportOsAccountOperationFail(userId, "remove", result, "BundleManager failed to remove user");
     }
     return ERR_OK;
