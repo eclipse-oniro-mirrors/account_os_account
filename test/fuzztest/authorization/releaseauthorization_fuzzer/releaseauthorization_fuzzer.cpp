@@ -17,12 +17,52 @@
 #include <string>
 #include <vector>
 #include "account_log_wrapper.h"
+#include "account_test_common.h"
+#include "accesstoken_kit.h"
 #include "authorization_client.h"
 #include "authorization_common.h"
 #include "fuzz_data.h"
+#include "ipc_skeleton.h"
+#include "token_setproc.h"
 
 using namespace std;
 using namespace OHOS::AccountSA;
+using namespace OHOS::Security::AccessToken;
+
+namespace {
+const int32_t ROOT_UID = 0;
+static uint64_t g_nonSysAppTokenID = 0;
+static uint64_t g_origTokenID = 0;
+static bool g_permissionReady = false;
+
+static void InitPermission()
+{
+    if (g_permissionReady) {
+        return;
+    }
+    g_permissionReady = true;
+    setuid(ROOT_UID);
+    g_origTokenID = OHOS::IPCSkeleton::GetSelfTokenID();
+    MockTokenId("foundation");
+    HapPolicyParams hapPolicyParams = {
+        .apl = APL_NORMAL,
+        .domain = "fuzz.domain",
+        .permList = {},
+        .permStateList = {}
+    };
+    HapInfoParams hapInfoParams = {
+        .userID = 998,
+        .bundleName = "com.ohos.fuzz.nonsysapp",
+        .instIndex = 0,
+        .appIDDesc = "fuzz_test",
+        .apiVersion = 8,
+        .isSystemApp = false
+    };
+    AccessTokenIDEx tokenIdEx = AccessTokenKit::AllocHapToken(hapInfoParams, hapPolicyParams);
+    g_nonSysAppTokenID = tokenIdEx.tokenIDEx;
+    SetSelfTokenID(g_origTokenID);
+}
+}
 
 namespace OHOS {
 bool ReleaseAuthorizationFuzzTest(const uint8_t* data, size_t size)
@@ -31,6 +71,13 @@ bool ReleaseAuthorizationFuzzTest(const uint8_t* data, size_t size)
         return false;
     }
     FuzzData fuzzData(data, size);
+    InitPermission();
+    bool isNonSysApp = fuzzData.GenerateBool();
+    if (isNonSysApp && g_nonSysAppTokenID != 0) {
+        SetSelfTokenID(g_nonSysAppTokenID);
+    } else {
+        SetSelfTokenID(g_origTokenID);
+    }
     std::string privilege = fuzzData.GenerateString();
 
     AuthorizationClient::GetInstance().ReleaseAuthorization(privilege);

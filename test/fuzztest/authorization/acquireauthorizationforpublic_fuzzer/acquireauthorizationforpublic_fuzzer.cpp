@@ -17,13 +17,35 @@
 #include <memory>
 #include <string>
 #include <vector>
+#include "account_test_common.h"
 #include "authorization_callback.h"
 #include "authorization_client.h"
 #include "authorization_common.h"
 #include "fuzz_data.h"
+#include "ipc_skeleton.h"
+#include "token_setproc.h"
 
 using namespace std;
 using namespace OHOS::AccountSA;
+
+namespace {
+const int32_t ROOT_UID = 0;
+static uint64_t g_permTokenID = 0;
+static uint64_t g_origTokenID = 0;
+static bool g_permissionReady = false;
+
+static void InitPermission()
+{
+    if (g_permissionReady) {
+        return;
+    }
+    g_permissionReady = true;
+    setuid(ROOT_UID);
+    g_origTokenID = OHOS::IPCSkeleton::GetSelfTokenID();
+    AllocPermission({"ohos.permission.REQUEST_LOCAL_ACCOUNT_AUTHORIZATION"}, g_permTokenID, true);
+    SetSelfTokenID(g_origTokenID);
+}
+}
 
 class MockAuthCallback : public AuthorizationCallback {
 public:
@@ -51,6 +73,13 @@ bool AcquireAuthorizationForPublicFuzzTest(const uint8_t* data, size_t size)
         return false;
     }
     FuzzData fuzzData(data, size);
+    InitPermission();
+    bool hasPermission = fuzzData.GenerateBool();
+    if (hasPermission) {
+        SetSelfTokenID(g_permTokenID);
+    } else {
+        SetSelfTokenID(g_origTokenID);
+    }
     bool isContextValid = fuzzData.GenerateBool();
 
     std::vector<std::string> privileges;

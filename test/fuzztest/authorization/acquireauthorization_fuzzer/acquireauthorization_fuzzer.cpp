@@ -17,14 +17,61 @@
 #include <string>
 #include <vector>
 #include "account_log_wrapper.h"
+#include "account_test_common.h"
+#include "accesstoken_kit.h"
 #include "authorization_callback.h"
 #include "authorization_callback_stub.h"
 #include "authorization_client.h"
 #include "authorization_common.h"
 #include "fuzz_data.h"
+#include "ipc_skeleton.h"
+#include "token_setproc.h"
 
 using namespace std;
 using namespace OHOS::AccountSA;
+using namespace OHOS::Security::AccessToken;
+
+namespace {
+const int32_t ROOT_UID = 0;
+static uint64_t g_permTokenID = 0;
+static uint64_t g_nonSysAppTokenID = 0;
+static uint64_t g_origTokenID = 0;
+static bool g_permissionReady = false;
+
+static uint64_t AllocNonSystemAppHapToken()
+{
+    MockTokenId("foundation");
+    HapPolicyParams hapPolicyParams = {
+        .apl = APL_NORMAL,
+        .domain = "fuzz.domain",
+        .permList = {},
+        .permStateList = {}
+    };
+    HapInfoParams hapInfoParams = {
+        .userID = 998,
+        .bundleName = "com.ohos.fuzz.nonsysapp",
+        .instIndex = 0,
+        .appIDDesc = "fuzz_test",
+        .apiVersion = 8,
+        .isSystemApp = false
+    };
+    AccessTokenIDEx tokenIdEx = AccessTokenKit::AllocHapToken(hapInfoParams, hapPolicyParams);
+    return tokenIdEx.tokenIDEx;
+}
+
+static void InitPermission()
+{
+    if (g_permissionReady) {
+        return;
+    }
+    g_permissionReady = true;
+    setuid(ROOT_UID);
+    g_origTokenID = OHOS::IPCSkeleton::GetSelfTokenID();
+    g_nonSysAppTokenID = AllocNonSystemAppHapToken();
+    AllocPermission({"ohos.permission.ACQUIRE_LOCAL_ACCOUNT_AUTHORIZATION"}, g_permTokenID, true);
+    SetSelfTokenID(g_origTokenID);
+}
+}
 
 class MockAuthorizationCallback : public OHOS::AccountSA::AuthorizationCallback {
 public:
@@ -49,6 +96,15 @@ bool AcquireAuthorizationFuzzTest(const uint8_t* data, size_t size)
         return false;
     }
     FuzzData fuzzData(data, size);
+    InitPermission();
+    uint8_t mode = fuzzData.GetData<uint8_t>() % 3;
+    if (mode == 0 && g_nonSysAppTokenID != 0) {
+        SetSelfTokenID(g_nonSysAppTokenID);
+    } else if (mode == 1) {
+        SetSelfTokenID(g_origTokenID);
+    } else {
+        SetSelfTokenID(g_permTokenID);
+    }
     std::string privilege = fuzzData.GenerateString();
 
     // Create AcquireAuthorizationOptions with fuzz data
