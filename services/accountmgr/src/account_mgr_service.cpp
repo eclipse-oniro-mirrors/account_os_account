@@ -1072,6 +1072,9 @@ bool AccountMgrService::Init()
 #ifdef ENABLE_MULTIPLE_OS_ACCOUNT_SUBSPACE
     OhosAccountManager::GetInstance().InitOsAccountSubProfileManager(ACCOUNT_CFG_DIR_ROOT_PATH);
 #endif  // ENABLE_MULTIPLE_OS_ACCOUNT_SUBSPACE
+    // Mark RUNNING before Publish so IPC arriving once the SA is visible sees IsServiceStarted();
+    // on Publish failure HandleStartFail() resets state_ via SelfClean() for samgr retry.
+    state_ = ServiceRunningState::STATE_RUNNING;
     if (!registerToService_) {
         if (!Publish(&DelayedRefSingleton<AccountMgrService>::GetInstance())) {
             ACCOUNT_LOGE("AccountMgrService::Init Publish failed!");
@@ -1080,7 +1083,6 @@ bool AccountMgrService::Init()
         }
         registerToService_ = true;
     }
-    state_ = ServiceRunningState::STATE_RUNNING;
     PerfStat::GetInstance().SetInstanceInitTime(GetTickCount());
 
     ACCOUNT_LOGI("init end success");
