@@ -23,5 +23,6 @@ group("fuzztest") {
     "hasauthorizationforpublic_fuzzer:HasAuthorizationForPublicFuzzTest",
     "acquireauthorizationforpublic_fuzzer:AcquireAuthorizationForPublicFuzzTest",
     "releaseauthorization_fuzzer:ReleaseAuthorizationFuzzTest",
+    "authorization_common_unmarshalling_fuzzer:AuthorizationCommonUnmarshallingFuzzTest",
   ]
 }
