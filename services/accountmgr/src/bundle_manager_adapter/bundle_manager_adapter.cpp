@@ -239,11 +239,6 @@ ErrCode BundleManagerAdapter::IsBundleInstalled(const std::string &bundleName, i
     return result;
 }
 
-bool BundleManagerAdapter::ShouldReportRemoveUserFailure(ErrCode result)
-{
-    return result != ERR_OK && result != ERR_APPEXECFWK_USER_NOT_EXIST;
-}
-
 ErrCode BundleManagerAdapter::RemoveUser(int32_t userId)
 {
     std::lock_guard<std::mutex> lock(proxyMutex_);
@@ -265,7 +260,8 @@ ErrCode BundleManagerAdapter::RemoveUser(int32_t userId)
     StartTraceAdapter("BundleManageService RemoveUser");
     result = bundleUserMgrProxy->RemoveUser(userId);
     FinishTraceAdapter();
-    if (ShouldReportRemoveUserFailure(result)) {
+    // BMS USER_NOT_EXIST (8520449) means the user is already removed; treat it as normal and skip failure report.
+    if (result != ERR_OK && result != ERR_APPEXECFWK_USER_NOT_EXIST) {
         ReportOsAccountOperationFail(userId, "remove", result, "BundleManager failed to remove user");
     }
     return ERR_OK;

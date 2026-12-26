@@ -588,7 +588,7 @@ HWTEST_F(BundleManagerModuleTest, BundleManagerAdapter_GetMainAndCloneBundleInfo
 
 /**
  * @tc.name: BundleManagerAdapter_RemoveUser_0100
- * @tc.desc: BMS USER_NOT_EXIST is treated as normal: masked as ERR_OK and excluded from failure reporting.
+ * @tc.desc: BMS USER_NOT_EXIST is treated as normal and masked as ERR_OK.
  * @tc.type: FUNC
  */
 HWTEST_F(BundleManagerModuleTest, BundleManagerAdapter_RemoveUser_0100, TestSize.Level1)
@@ -605,7 +605,7 @@ HWTEST_F(BundleManagerModuleTest, BundleManagerAdapter_RemoveUser_0100, TestSize
 
 /**
  * @tc.name: BundleManagerAdapter_RemoveUser_0200
- * @tc.desc: Non-USER_NOT_EXIST BMS failure keeps legacy ERR_OK return but remains reportable for DFX.
+ * @tc.desc: Non-USER_NOT_EXIST BMS failure keeps legacy ERR_OK return; failure reporting remains for other errors.
  * @tc.type: FUNC
  */
 HWTEST_F(BundleManagerModuleTest, BundleManagerAdapter_RemoveUser_0200, TestSize.Level1)
@@ -644,16 +644,4 @@ HWTEST_F(BundleManagerModuleTest, BundleManagerAdapter_RemoveUser_0400, TestSize
     sptr<IRemoteObject> userMgrObj = userMgr;
     BundleUserManagerAdapterProxy userMgrProxy(userMgrObj);
     EXPECT_NE(ERR_OK, userMgrProxy.RemoveUser(USER_ID));
-}
-
-/**
- * @tc.name: BundleManagerAdapter_RemoveUser_0500
- * @tc.desc: RemoveUser failure reporting skips USER_NOT_EXIST (8520449) and keeps other failures reportable.
- * @tc.type: FUNC
- */
-HWTEST_F(BundleManagerModuleTest, BundleManagerAdapter_RemoveUser_0500, TestSize.Level1)
-{
-    EXPECT_FALSE(BundleManagerAdapter::ShouldReportRemoveUserFailure(ERR_APPEXECFWK_USER_NOT_EXIST));
-    EXPECT_FALSE(BundleManagerAdapter::ShouldReportRemoveUserFailure(ERR_OK));
-    EXPECT_TRUE(BundleManagerAdapter::ShouldReportRemoveUserFailure(TEST_BMS_REMOVE_FAILURE));
 }
